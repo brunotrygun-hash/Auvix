@@ -3,12 +3,12 @@ import 'user_preferences.dart';
 class GamificationBadge {
   final String title;
   final String description;
-  final String icon;
+  final String assetPath;
 
   const GamificationBadge({
     required this.title,
     required this.description,
-    required this.icon,
+    required this.assetPath,
   });
 }
 
@@ -97,7 +97,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Primeiro passo',
           description: 'Concluiu sua primeira aula.',
-          icon: '🎯',
+          assetPath: 'assets/gamification/achievement_star.png',
         ),
       );
     }
@@ -107,7 +107,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Dedicado',
           description: 'Concluiu 5 aulas.',
-          icon: '📘',
+          assetPath: 'assets/gamification/achievement_book.png',
         ),
       );
     }
@@ -117,7 +117,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Aprendiz',
           description: 'Concluiu 10 aulas.',
-          icon: '⭐',
+          assetPath: 'assets/gamification/achievement_medal.png',
         ),
       );
     }
@@ -127,7 +127,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Investidor em evolução',
           description: 'Concluiu 20 aulas.',
-          icon: '🚀',
+          assetPath: 'assets/gamification/achievement_growth.png',
         ),
       );
     }
@@ -137,7 +137,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Módulo concluído',
           description: 'Finalizou um módulo completo.',
-          icon: '🏅',
+          assetPath: 'assets/gamification/achievement_trophy.png',
         ),
       );
     }
@@ -147,7 +147,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Conhecimento avançado',
           description: 'Finalizou 3 módulos completos.',
-          icon: '🏆',
+          assetPath: 'assets/gamification/achievement_shield.png',
         ),
       );
     }
@@ -157,7 +157,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Jornada completa',
           description: 'Concluiu todas as aulas disponíveis.',
-          icon: '👑',
+          assetPath: 'assets/gamification/achievement_trophy.png',
         ),
       );
     }

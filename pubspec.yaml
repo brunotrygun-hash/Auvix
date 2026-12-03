@@ -28,6 +28,7 @@ flutter:
   assets:
     - assets/avatars/
     - assets/images/economy/
+    - assets/gamification/
 
 flutter_launcher_icons:
   android: true

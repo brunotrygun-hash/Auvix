@@ -541,7 +541,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(badge.icon, style: const TextStyle(fontSize: 22)),
+                        Image.asset(
+                          badge.assetPath,
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.contain,
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           badge.title,
