@@ -107,7 +107,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Dedicado',
           description: 'Concluiu 5 aulas.',
-          assetPath: 'assets/gamification/achievement_book.png',
+          assetPath: 'assets/gamification/achievement_medal.png',
         ),
       );
     }
@@ -117,7 +117,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Aprendiz',
           description: 'Concluiu 10 aulas.',
-          assetPath: 'assets/gamification/achievement_medal.png',
+          assetPath: 'assets/gamification/achievement_book.png',
         ),
       );
     }
@@ -137,7 +137,7 @@ class GamificationService {
         const GamificationBadge(
           title: 'Módulo concluído',
           description: 'Finalizou um módulo completo.',
-          assetPath: 'assets/gamification/achievement_trophy.png',
+          assetPath: 'assets/gamification/achievement_shield.png',
         ),
       );
     }
