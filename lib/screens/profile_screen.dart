@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/user_preferences.dart';
+import '../services/gamification_service.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,6 +35,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loading = true;
   bool _sendingReset = false;
   bool _savingName = false;
+  GamificationSummary? _gamification;
+  bool _loadingGamification = true;
 
   User? get _user => Supabase.instance.client.auth.currentUser;
 
@@ -47,6 +50,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _loadAvatar();
     _loadName();
+    _loadGamification();
+  }
+
+  Future<void> _loadGamification() async {
+    try {
+      final summary = await GamificationService.load();
+      if (!mounted) return;
+      setState(() {
+        _gamification = summary;
+        _loadingGamification = false;
+      });
+    } catch (error) {
+      print('AMBUX: erro ao carregar gamificação: $error');
+      if (!mounted) return;
+      setState(() => _loadingGamification = false);
+    }
   }
 
   Future<void> _loadName() async {
@@ -404,6 +423,165 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Widget _buildGamificationCard() {
+    if (_loadingGamification) {
+      return const Card(
+        color: AuvixTheme.surface,
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    final summary = _gamification;
+    if (summary == null) return const SizedBox.shrink();
+
+    final progress = summary.levelProgress.clamp(0.0, 1.0).toDouble();
+
+    return Card(
+      color: AuvixTheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'SUA EVOLUÇÃO',
+              style: TextStyle(
+                color: AuvixTheme.muted,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Nível ${summary.level}',
+                  style: const TextStyle(
+                    color: AuvixTheme.accent,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  '${summary.xp} XP',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 10,
+                backgroundColor: AuvixTheme.surface2,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AuvixTheme.accent,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${summary.xpInLevel}/${summary.xpForNextLevel} XP para o próximo nível',
+              style: const TextStyle(color: AuvixTheme.muted, fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _gamificationStat(
+                    '${summary.completedLessons}/${summary.totalLessons}',
+                    'Aulas concluídas',
+                  ),
+                ),
+                Expanded(
+                  child: _gamificationStat(
+                    '${summary.completedModules}',
+                    'Módulos completos',
+                  ),
+                ),
+              ],
+            ),
+            if (summary.badges.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              const Text(
+                'CONQUISTAS',
+                style: TextStyle(
+                  color: AuvixTheme.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: summary.badges.map((badge) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AuvixTheme.surface2,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AuvixTheme.accent.withOpacity(0.35),
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(badge.icon, style: const TextStyle(fontSize: 22)),
+                        const SizedBox(height: 4),
+                        Text(
+                          badge.title,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _gamificationStat(String value, String label) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: AuvixTheme.accent,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(color: AuvixTheme.muted, fontSize: 11),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = _user?.email ?? 'E-mail não disponível';
@@ -496,6 +674,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
+                _buildGamificationCard(),
                 const SizedBox(height: 30),
                 const Text(
                   'DADOS DA CONTA',
