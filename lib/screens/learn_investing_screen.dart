@@ -452,42 +452,77 @@ class _JourneyMap extends StatelessWidget {
 
   const _JourneyMap({required this.summary});
 
+  static const List<Offset> _platformPositions = [
+    Offset(0.75, 0.27),
+    Offset(0.47, 0.36),
+    Offset(0.30, 0.46),
+    Offset(0.63, 0.57),
+    Offset(0.40, 0.76),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final completedByModule = summary.completedLessonsByModule;
 
-    return SizedBox(
-      height: 5 * 174.0,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Stack(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = width * (1671 / 941);
+        final modules = LearnInvestingScreen.modules;
+
+        return SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: CustomPaint(painter: _PathPainter())),
-              ...List.generate(LearnInvestingScreen.modules.length, (index) {
-                final module = LearnInvestingScreen.modules[index];
-                final completed = completedByModule[index + 1] ?? 0;
-                final isComplete = completed == module.lessons;
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/images/jornada_background_vertical.png',
+                  fit: BoxFit.fill,
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: const Color(0xFF071923)),
+                ),
+              ),
+              ...List.generate(modules.length, (index) {
+                final module = modules[index];
+                final completed =
+                    completedByModule[int.tryParse(module.number) ??
+                        (index + 1)] ??
+                    0;
+                final isComplete = completed >= module.lessons;
                 final isStarted = completed > 0;
-                final right = index.isEven;
+
+                final position = index < _platformPositions.length
+                    ? _platformPositions[index]
+                    : Offset(
+                        index.isEven ? 0.30 : 0.70,
+                        0.82 + ((index - 5) * 0.13),
+                      );
+
+                final nodeWidth = 150.0;
+                final left = (position.dx * width - nodeWidth / 2)
+                    .clamp(0.0, width - nodeWidth)
+                    .toDouble();
 
                 return Positioned(
-                  top: index * 174.0 + 12,
-                  left: right ? constraints.maxWidth * 0.43 : 0,
-                  right: right ? 0 : constraints.maxWidth * 0.43,
-                  height: 148,
+                  key: ValueKey('journey_${module.number}'),
+                  left: left,
+                  top: (position.dy * height) - 42,
+                  width: nodeWidth,
+                  height: 155,
                   child: _JourneyNode(
                     module: module,
                     completed: completed,
                     isComplete: isComplete,
                     isStarted: isStarted,
-                    alignRight: right,
                   ),
                 );
               }),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -497,18 +532,17 @@ class _JourneyNode extends StatelessWidget {
   final int completed;
   final bool isComplete;
   final bool isStarted;
-  final bool alignRight;
 
   const _JourneyNode({
     required this.module,
     required this.completed,
     required this.isComplete,
     required this.isStarted,
-    required this.alignRight,
   });
 
   void _openModule(BuildContext context) {
     final Widget page;
+
     switch (module.number) {
       case '02':
         page = const Module2LessonsScreen();
@@ -538,165 +572,101 @@ class _JourneyNode extends StatelessWidget {
         ? AuvixTheme.accent
         : isStarted
         ? const Color(0xFF55BFFF)
-        : const Color(0xFF6E8792);
-
-    final platform = Container(
-      width: 94,
-      height: 94,
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isComplete
-              ? const [Color(0xFF155C58), Color(0xFF0A2631)]
-              : const [Color(0xFF24485A), Color(0xFF0B202C)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(27),
-        border: Border.all(color: statusColor.withOpacity(0.9), width: 1.6),
-        boxShadow: [
-          BoxShadow(
-            color: statusColor.withOpacity(0.20),
-            blurRadius: 18,
-            spreadRadius: 1,
-          ),
-          const BoxShadow(
-            color: Colors.black54,
-            blurRadius: 12,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Image.asset(
-        module.asset,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) =>
-            Icon(Icons.school_rounded, color: statusColor, size: 48),
-      ),
-    );
-
-    final details = Expanded(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: alignRight
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.end,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0A2933),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AuvixTheme.accent.withOpacity(0.8)),
-            ),
-            child: Text(
-              'MÓDULO ${module.number}',
-              style: const TextStyle(
-                color: AuvixTheme.accent,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            module.title,
-            textAlign: alignRight ? TextAlign.left : TextAlign.right,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AuvixTheme.text,
-              fontSize: 13,
-              height: 1.2,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            '$completed/${module.lessons} aulas concluídas',
-            textAlign: alignRight ? TextAlign.left : TextAlign.right,
-            style: const TextStyle(
-              color: AuvixTheme.muted,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
+        : const Color(0xFF8BA7B8);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         onTap: () => _openModule(context),
-        child: Row(
-          textDirection: alignRight ? TextDirection.ltr : TextDirection.rtl,
-          children: [platform, const SizedBox(width: 10), details],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xDD092330),
+                border: Border.all(color: statusColor, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: statusColor.withOpacity(0.65),
+                    blurRadius: 18,
+                    spreadRadius: 2,
+                  ),
+                  const BoxShadow(
+                    color: Colors.black87,
+                    blurRadius: 9,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Image.asset(
+                module.asset,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) =>
+                    Icon(Icons.school_rounded, color: statusColor, size: 38),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 146),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xE6091D2A),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: statusColor.withOpacity(0.9),
+                  width: 1,
+                ),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black54, blurRadius: 8),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'MÓDULO ${module.number}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    module.title,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    '$completed/${module.lessons} aulas',
+                    style: const TextStyle(
+                      color: Color(0xFFB5CBD4),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _PathPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final points = <Offset>[];
-
-    for (var i = 0; i < 5; i++) {
-      points.add(
-        Offset(
-          i.isEven ? size.width * 0.77 : size.width * 0.23,
-          i * 174.0 + 86,
-        ),
-      );
-    }
-
-    final glowPaint = Paint()
-      ..color = AuvixTheme.accent.withOpacity(0.18)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 17
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-
-    final linePaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF19E6B0), Color(0xFF42BFFF)],
-      ).createShader(Offset.zero & size)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-
-    for (var i = 0; i < points.length - 1; i++) {
-      final a = points[i];
-      final b = points[i + 1];
-      final middleY = (a.dy + b.dy) / 2;
-      path.cubicTo(a.dx, middleY, b.dx, middleY, b.dx, b.dy);
-    }
-
-    canvas.drawPath(path, glowPaint);
-    canvas.drawPath(path, linePaint);
-
-    for (var i = 0; i < points.length - 1; i++) {
-      final a = points[i];
-      final b = points[i + 1];
-      final dot = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
-
-      canvas.drawCircle(
-        dot,
-        8,
-        Paint()..color = AuvixTheme.accent.withOpacity(0.18),
-      );
-      canvas.drawCircle(dot, 4.5, Paint()..color = AuvixTheme.accent);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _AchievementsPanel extends StatelessWidget {
