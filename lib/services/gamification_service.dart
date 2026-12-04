@@ -20,6 +20,7 @@ class GamificationSummary {
   final int xpInLevel;
   final int xpForNextLevel;
   final int completedModules;
+  final Map<int, int> completedLessonsByModule;
   final List<GamificationBadge> badges;
 
   const GamificationSummary({
@@ -30,6 +31,7 @@ class GamificationSummary {
     required this.xpInLevel,
     required this.xpForNextLevel,
     required this.completedModules,
+    required this.completedLessonsByModule,
     required this.badges,
   });
 
@@ -66,6 +68,7 @@ class GamificationService {
     var completedLessons = 0;
     var completedModules = 0;
     var totalLessons = 0;
+    final completedLessonsByModule = <int, int>{};
 
     for (final module in moduleLessonCounts.entries) {
       final moduleNumber = module.key;
@@ -80,6 +83,8 @@ class GamificationService {
           completedInModule++;
         }
       }
+
+      completedLessonsByModule[moduleNumber] = completedInModule;
 
       if (completedInModule == lessonCount) {
         completedModules++;
@@ -170,6 +175,7 @@ class GamificationService {
       xpInLevel: xpInLevel,
       xpForNextLevel: xpPerLevel,
       completedModules: completedModules,
+      completedLessonsByModule: completedLessonsByModule,
       badges: badges,
     );
   }
