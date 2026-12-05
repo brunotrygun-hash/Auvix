@@ -8,7 +8,7 @@ import 'module3_lessons_screen.dart';
 import 'module4_lessons_screen.dart';
 import 'module5_lessons_screen.dart';
 
-class LearnInvestingScreen extends StatelessWidget {
+class LearnInvestingScreen extends StatefulWidget {
   const LearnInvestingScreen({super.key});
 
   static const List<_JourneyModule> modules = [
@@ -50,6 +50,26 @@ class LearnInvestingScreen extends StatelessWidget {
   ];
 
   @override
+  State<LearnInvestingScreen> createState() => _LearnInvestingScreenState();
+}
+
+class _LearnInvestingScreenState extends State<LearnInvestingScreen> {
+  late Future<GamificationSummary> _summaryFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _summaryFuture = GamificationService.load();
+  }
+
+  void _refreshProgress() {
+    if (!mounted) return;
+    setState(() {
+      _summaryFuture = GamificationService.load();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AuvixTheme.background,
@@ -62,7 +82,7 @@ class LearnInvestingScreen extends StatelessWidget {
         ),
       ),
       body: FutureBuilder<GamificationSummary>(
-        future: GamificationService.load(),
+        future: _summaryFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -90,12 +110,7 @@ class LearnInvestingScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LearnInvestingScreen(),
-                        ),
-                      ),
+                      onPressed: _refreshProgress,
                       child: const Text('Tentar novamente'),
                     ),
                   ],
@@ -104,7 +119,10 @@ class LearnInvestingScreen extends StatelessWidget {
             );
           }
 
-          return _JourneyContent(summary: snapshot.data!);
+          return _JourneyContent(
+            summary: snapshot.data!,
+            onRefresh: _refreshProgress,
+          );
         },
       ),
     );
@@ -129,8 +147,9 @@ class _JourneyModule {
 
 class _JourneyContent extends StatelessWidget {
   final GamificationSummary summary;
+  final VoidCallback onRefresh;
 
-  const _JourneyContent({required this.summary});
+  const _JourneyContent({required this.summary, required this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +191,7 @@ class _JourneyContent extends StatelessWidget {
         const SizedBox(height: 18),
         _JourneyProgress(summary: summary),
         const SizedBox(height: 14),
-        _JourneyMap(summary: summary),
+        _JourneyMap(summary: summary, onRefresh: onRefresh),
         const SizedBox(height: 20),
         _AchievementsPanel(summary: summary),
         const SizedBox(height: 22),
@@ -454,8 +473,9 @@ class _MiniStat extends StatelessWidget {
 
 class _JourneyMap extends StatelessWidget {
   final GamificationSummary summary;
+  final VoidCallback onRefresh;
 
-  const _JourneyMap({required this.summary});
+  const _JourneyMap({required this.summary, required this.onRefresh});
 
   static const List<Offset> _platformPositions = [
     Offset(0.75, 0.27),
@@ -517,12 +537,19 @@ class _JourneyMap extends StatelessWidget {
                   top: position.dy * height - 28,
                   width: nodeWidth,
                   height: 60,
-                  child: _JourneyNode(
-                    module: module,
-                    completed: completed,
-                    isComplete: isComplete,
-                    isStarted: isStarted,
-                    cardOnLeft: cardOnLeft,
+                  child: FutureBuilder<bool>(
+                    future: GamificationService.isModuleUnlocked(index + 1),
+                    builder: (context, unlockSnapshot) {
+                      return _JourneyNode(
+                        module: module,
+                        completed: completed,
+                        isComplete: isComplete,
+                        isStarted: isStarted,
+                        isUnlocked: unlockSnapshot.data ?? false,
+                        cardOnLeft: cardOnLeft,
+                        onRefresh: onRefresh,
+                      );
+                    },
                   ),
                 );
               }),
@@ -539,17 +566,21 @@ class _JourneyNode extends StatelessWidget {
   final int completed;
   final bool isComplete;
   final bool isStarted;
+  final bool isUnlocked;
   final bool cardOnLeft;
+  final VoidCallback onRefresh;
 
   const _JourneyNode({
     required this.module,
     required this.completed,
     required this.isComplete,
     required this.isStarted,
+    required this.isUnlocked,
     required this.cardOnLeft,
+    required this.onRefresh,
   });
 
-  void _openModule(BuildContext context) {
+  Future<void> _openModule(BuildContext context) async {
     final Widget page;
 
     switch (module.number) {
@@ -572,12 +603,15 @@ class _JourneyNode extends StatelessWidget {
         );
     }
 
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    onRefresh();
   }
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = isComplete
+    final statusColor = !isUnlocked
+        ? const Color(0xFF526773)
+        : isComplete
         ? AuvixTheme.accent
         : isStarted
         ? const Color(0xFF55BFFF)
@@ -604,11 +638,21 @@ class _JourneyNode extends StatelessWidget {
           ),
         ],
       ),
-      child: Image.asset(
-        module.asset,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) =>
-            Icon(Icons.school_rounded, color: statusColor, size: 38),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Opacity(
+            opacity: isUnlocked ? 1 : 0.28,
+            child: Image.asset(
+              module.asset,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) =>
+                  Icon(Icons.school_rounded, color: statusColor, size: 38),
+            ),
+          ),
+          if (!isUnlocked)
+            const Icon(Icons.lock_rounded, color: Color(0xFFB5CBD4), size: 25),
+        ],
       ),
     );
 
@@ -666,7 +710,7 @@ class _JourneyNode extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _openModule(context),
+        onTap: isUnlocked ? () => _openModule(context) : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: cardOnLeft

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../services/user_preferences.dart';
 
 import '../theme/auvix_theme.dart';
 import 'lesson_content.dart';
 import 'interactive_lesson_screen.dart';
+import 'boss_quiz_screen.dart';
+import '../services/gamification_service.dart';
 
 class LessonsScreen extends StatefulWidget {
   final String moduleNumber;
@@ -22,37 +25,33 @@ class LessonsScreen extends StatefulWidget {
 class _LessonsScreenState extends State<LessonsScreen> {
   final Set<int> completedLessons = {};
   bool loadingProgress = true;
+  bool bossApproved = false;
 
   static const List<Map<String, String>> fundamentalsLessons = [
     {
       'title': 'O que são investimentos?',
       'duration': '5 minutos',
-      'description':
-          'Entenda o conceito de investimento, seus objetivos e a importância do planejamento financeiro.',
+      'description': 'Entenda o conceito de investimento, seus objetivos e a importância do planejamento financeiro.',
     },
     {
       'title': 'Renda fixa e renda variável',
       'duration': '7 minutos',
-      'description':
-          'Conheça as diferenças entre renda fixa e renda variável e entenda como cada modalidade funciona.',
+      'description': 'Conheça as diferenças entre renda fixa e renda variável e entenda como cada modalidade funciona.',
     },
     {
       'title': 'Entendendo risco e retorno',
       'duration': '6 minutos',
-      'description':
-          'Aprenda por que todo investimento exige atenção aos riscos e como eles se relacionam com os possíveis retornos.',
+      'description': 'Aprenda por que todo investimento exige atenção aos riscos e como eles se relacionam com os possíveis retornos.',
     },
     {
       'title': 'Como funcionam os juros compostos',
       'duration': '6 minutos',
-      'description':
-          'Descubra como os juros sobre juros podem influenciar o crescimento de um investimento ao longo do tempo.',
+      'description': 'Descubra como os juros sobre juros podem influenciar o crescimento de um investimento ao longo do tempo.',
     },
     {
       'title': 'Definindo seus objetivos financeiros',
       'duration': '5 minutos',
-      'description':
-          'Aprenda a organizar suas metas e considerar prazo, necessidade de dinheiro e tolerância a riscos.',
+      'description': 'Aprenda a organizar suas metas e considerar prazo, necessidade de dinheiro e tolerância a riscos.',
     },
   ];
 
@@ -66,6 +65,9 @@ class _LessonsScreenState extends State<LessonsScreen> {
     try {
       final prefs = await UserPreferences.getInstance();
       final completed = <int>{};
+      final approved = widget.moduleNumber == '01'
+          ? await GamificationService.isBossApproved(1)
+          : false;
 
       for (int lesson = 1; lesson <= fundamentalsLessons.length; lesson++) {
         final saved = lesson == 1
@@ -82,6 +84,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
           ..clear()
           ..addAll(completed);
         loadingProgress = false;
+        bossApproved = approved;
       });
     } catch (e) {
       if (!mounted) return;
@@ -116,6 +119,23 @@ class _LessonsScreenState extends State<LessonsScreen> {
     await _loadProgress();
   }
 
+  Future<void> _openBossQuiz() async {
+    if (completedLessons.length != fundamentalsLessons.length) return;
+
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => BossQuizScreen(
+          moduleNumber: 1,
+          moduleTitle: widget.moduleTitle,
+          questions: BossQuizScreen.module01Questions,
+        ),
+      ),
+    );
+
+    await _loadProgress();
+  }
+
   @override
   Widget build(BuildContext context) {
     final lessons = widget.moduleNumber == '01'
@@ -123,9 +143,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
         : <Map<String, String>>[];
 
     final completedCount = completedLessons.length;
-    final progress = lessons.isEmpty
-        ? 0.0
-        : completedCount / lessons.length;
+    final progress = lessons.isEmpty ? 0.0 : completedCount / lessons.length;
 
     return Scaffold(
       backgroundColor: AuvixTheme.background,
@@ -151,10 +169,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
           const SizedBox(height: 10),
           const Text(
             'Escolha uma aula para iniciar seus estudos.',
-            style: TextStyle(
-              color: AuvixTheme.muted,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: AuvixTheme.muted, fontSize: 14),
           ),
           if (lessons.isNotEmpty) ...[
             const SizedBox(height: 22),
@@ -208,9 +223,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(
-                  color: AuvixTheme.accent,
-                ),
+                child: CircularProgressIndicator(color: AuvixTheme.accent),
               ),
             )
           else if (lessons.isEmpty)
@@ -223,10 +236,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
               child: const Text(
                 'Este módulo está sendo preparado. '
                 'Em breve, novas aulas estarão disponíveis.',
-                style: TextStyle(
-                  color: AuvixTheme.muted,
-                  height: 1.5,
-                ),
+                style: TextStyle(color: AuvixTheme.muted, height: 1.5),
               ),
             )
           else
@@ -242,11 +252,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                   borderRadius: BorderRadius.circular(16),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () => _openLesson(
-                      context,
-                      lessonNumber,
-                      lesson,
-                    ),
+                    onTap: () => _openLesson(context, lessonNumber, lesson),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -315,6 +321,78 @@ class _LessonsScreenState extends State<LessonsScreen> {
                 ),
               );
             }),
+          if (!loadingProgress &&
+              widget.moduleNumber == '01' &&
+              completedCount == lessons.length) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AuvixTheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: bossApproved
+                      ? AuvixTheme.accent
+                      : const Color(0xFFFFC857),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Image.asset(
+                        bossApproved
+                            ? 'assets/gamification/achievement_medal.png'
+                            : 'assets/gamification/achievement_shield.png',
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              bossApproved
+                                  ? 'CHEFÃO APROVADO'
+                                  : 'DESAFIO FINAL DO MÓDULO',
+                              style: const TextStyle(
+                                color: AuvixTheme.text,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              bossApproved
+                                  ? 'Você conquistou a aprovação deste módulo.'
+                                  : 'Conclua o desafio e alcance pelo menos 70% para avançar.',
+                              style: const TextStyle(
+                                color: AuvixTheme.muted,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!bossApproved) ...[
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _openBossQuiz,
+                        icon: const Icon(Icons.workspace_premium_rounded),
+                        label: const Text('Enfrentar chefão'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           const Text(
             'Conteúdo educacional. Não constitui recomendação de compra ou venda de ativos.',

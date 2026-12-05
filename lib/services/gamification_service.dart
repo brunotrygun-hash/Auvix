@@ -62,6 +62,72 @@ class GamificationService {
     return 'module_${module.toString().padLeft(2, '0')}_lesson_${number}_completed';
   }
 
+  static const int bossApprovalPercent = 70;
+
+  static String _bossApprovalKey(int module) =>
+      'journey_boss_module_${module}_approved';
+
+  static String _bossScoreKey(int module) =>
+      'journey_boss_module_${module}_score';
+
+  static Future<bool> isModuleUnlocked(int module) async {
+    if (module < 1) return false;
+    if (module == 1) return true;
+
+    final prefs = await UserPreferences.getInstance();
+    final lessonCount = moduleLessonCounts[module];
+
+    if (lessonCount == null) return false;
+
+    // Mantém acessíveis os módulos que o usuário já começou.
+    for (var lesson = 1; lesson <= lessonCount; lesson++) {
+      if (prefs.getBool(_completionKey(module, lesson)) ?? false) {
+        return true;
+      }
+    }
+
+    final previousModule = module - 1;
+    final previousLessonCount = moduleLessonCounts[previousModule];
+
+    if (previousLessonCount == null) return false;
+
+    for (var lesson = 1; lesson <= previousLessonCount; lesson++) {
+      if (!(prefs.getBool(_completionKey(previousModule, lesson)) ?? false)) {
+        return false;
+      }
+    }
+
+    return prefs.getBool(_bossApprovalKey(previousModule)) ?? false;
+  }
+
+  static Future<bool> isBossApproved(int module) async {
+    if (module < 1) return false;
+    final prefs = await UserPreferences.getInstance();
+    return prefs.getBool(_bossApprovalKey(module)) ?? false;
+  }
+
+  static Future<bool> registerBossResult({
+    required int module,
+    required int correctAnswers,
+    required int totalQuestions,
+  }) async {
+    if (module < 1 ||
+        totalQuestions <= 0 ||
+        correctAnswers < 0 ||
+        correctAnswers > totalQuestions) {
+      throw ArgumentError('Resultado do chefão inválido.');
+    }
+
+    final score = (correctAnswers * 100 / totalQuestions).round();
+    final prefs = await UserPreferences.getInstance();
+
+    await prefs.setInt(_bossScoreKey(module), score);
+
+    if (score < bossApprovalPercent) return false;
+    await prefs.setBool(_bossApprovalKey(module), true);
+    return true;
+  }
+
   static Future<GamificationSummary> load() async {
     final prefs = await UserPreferences.getInstance();
 
