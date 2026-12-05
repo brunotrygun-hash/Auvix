@@ -135,7 +135,12 @@ class _JourneyContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        MediaQuery.of(context).padding.bottom + 48,
+      ),
       children: [
         _LevelPanel(summary: summary),
         const SizedBox(height: 28),
@@ -500,22 +505,24 @@ class _JourneyMap extends StatelessWidget {
                         0.82 + ((index - 5) * 0.13),
                       );
 
-                final nodeWidth = 150.0;
-                final left = (position.dx * width - nodeWidth / 2)
-                    .clamp(0.0, width - nodeWidth)
-                    .toDouble();
+                const nodeWidth = 190.0;
+
+                final cardOnLeft = position.dx > 0.5;
+
+                final left = position.dx * width - (cardOnLeft ? 146.0 : 28.0);
 
                 return Positioned(
                   key: ValueKey('journey_${module.number}'),
                   left: left,
-                  top: (position.dy * height) - 42,
+                  top: position.dy * height - 28,
                   width: nodeWidth,
-                  height: 155,
+                  height: 60,
                   child: _JourneyNode(
                     module: module,
                     completed: completed,
                     isComplete: isComplete,
                     isStarted: isStarted,
+                    cardOnLeft: cardOnLeft,
                   ),
                 );
               }),
@@ -532,12 +539,14 @@ class _JourneyNode extends StatelessWidget {
   final int completed;
   final bool isComplete;
   final bool isStarted;
+  final bool cardOnLeft;
 
   const _JourneyNode({
     required this.module,
     required this.completed,
     required this.isComplete,
     required this.isStarted,
+    required this.cardOnLeft,
   });
 
   void _openModule(BuildContext context) {
@@ -574,95 +583,95 @@ class _JourneyNode extends StatelessWidget {
         ? const Color(0xFF55BFFF)
         : const Color(0xFF8BA7B8);
 
+    final icon = Container(
+      width: 56,
+      height: 56,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0xDD092330),
+        border: Border.all(color: statusColor, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: statusColor.withOpacity(0.65),
+            blurRadius: 18,
+            spreadRadius: 2,
+          ),
+          const BoxShadow(
+            color: Colors.black87,
+            blurRadius: 9,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Image.asset(
+        module.asset,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) =>
+            Icon(Icons.school_rounded, color: statusColor, size: 38),
+      ),
+    );
+
+    final card = Container(
+      width: 112,
+      constraints: const BoxConstraints(minHeight: 46, maxHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xF0091D2A),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: statusColor.withOpacity(0.9)),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 8)],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'MÓDULO ${module.number}',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: statusColor,
+              fontSize: 8,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            module.title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 8,
+              height: 1.0,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '$completed/${module.lessons} aulas',
+            style: const TextStyle(
+              color: Color(0xFFB5CBD4),
+              fontSize: 7,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _openModule(context),
-        child: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 76,
-              height: 76,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xDD092330),
-                border: Border.all(color: statusColor, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: statusColor.withOpacity(0.65),
-                    blurRadius: 18,
-                    spreadRadius: 2,
-                  ),
-                  const BoxShadow(
-                    color: Colors.black87,
-                    blurRadius: 9,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Image.asset(
-                module.asset,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) =>
-                    Icon(Icons.school_rounded, color: statusColor, size: 38),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              constraints: const BoxConstraints(maxWidth: 146),
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xE6091D2A),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: statusColor.withOpacity(0.9),
-                  width: 1,
-                ),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black54, blurRadius: 8),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'MÓDULO ${module.number}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    module.title,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    '$completed/${module.lessons} aulas',
-                    style: const TextStyle(
-                      color: Color(0xFFB5CBD4),
-                      fontSize: 9,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          children: cardOnLeft
+              ? [card, const SizedBox(width: 6), icon]
+              : [icon, const SizedBox(width: 6), card],
         ),
       ),
     );
