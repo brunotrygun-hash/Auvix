@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../services/user_preferences.dart';
+import '../services/gamification_service.dart';
+import 'boss_quiz_screen.dart';
 import '../theme/auvix_theme.dart';
 
 class Module3LessonsScreen extends StatefulWidget {
   const Module3LessonsScreen({super.key});
 
   @override
-  State<Module3LessonsScreen> createState() =>
-      _Module3LessonsScreenState();
+  State<Module3LessonsScreen> createState() => _Module3LessonsScreenState();
 }
 
 class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
@@ -18,26 +20,26 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'O que é uma ação?',
-          'body': 'Uma ação representa uma pequena parcela do capital social de uma empresa. Ao comprar uma ação, o investidor passa a deter uma participação na companhia e fica exposto aos resultados e às oscilações do mercado.'
+          'body': 'Uma ação representa uma pequena parcela do capital social de uma empresa. Ao comprar uma ação, o investidor passa a deter uma participação na companhia e fica exposto aos resultados e às oscilações do mercado.',
         },
         {
           'heading': 'Como funciona na prática?',
-          'body': 'As empresas podem disponibilizar ações na bolsa para captar recursos. Os investidores negociam esses papéis entre si, e os preços variam conforme as expectativas, os resultados da empresa e as condições econômicas.'
+          'body': 'As empresas podem disponibilizar ações na bolsa para captar recursos. Os investidores negociam esses papéis entre si, e os preços variam conforme as expectativas, os resultados da empresa e as condições econômicas.',
         },
         {
           'heading': 'Como ganhar ou perder dinheiro?',
-          'body': 'O resultado pode vir da valorização da ação e de eventuais proventos distribuídos pela empresa. O preço também pode cair, e não existe garantia de lucro ou de pagamento de dividendos.'
-        }
+          'body': 'O resultado pode vir da valorização da ação e de eventuais proventos distribuídos pela empresa. O preço também pode cair, e não existe garantia de lucro ou de pagamento de dividendos.',
+        },
       ],
       'question': 'O que uma ação representa?',
       'answers': [
         'Um empréstimo garantido pelo governo',
         'Uma participação no capital de uma empresa',
         'Uma aplicação sem risco de perda',
-        'Um rendimento mensal obrigatório'
+        'Um rendimento mensal obrigatório',
       ],
       'correct': 1,
-      'explanation': 'A ação representa uma participação no capital de uma empresa. Seu preço pode subir ou cair, e os proventos não são garantidos.'
+      'explanation': 'A ação representa uma participação no capital de uma empresa. Seu preço pode subir ou cair, e os proventos não são garantidos.',
     },
     {
       'title': 'Ações ordinárias e preferenciais',
@@ -45,26 +47,26 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'Ações ordinárias (ON)',
-          'body': 'As ações ordinárias geralmente concedem direito de voto nas assembleias de acionistas, conforme as regras aplicáveis à companhia e à classe da ação. Costumam ser identificadas pelo número 3 no ticker brasileiro.'
+          'body': 'As ações ordinárias geralmente concedem direito de voto nas assembleias de acionistas, conforme as regras aplicáveis à companhia e à classe da ação. Costumam ser identificadas pelo número 3 no ticker brasileiro.',
         },
         {
           'heading': 'Ações preferenciais (PN)',
-          'body': 'As ações preferenciais podem oferecer prioridade em determinados pagamentos, como dividendos ou reembolso de capital, conforme seus direitos previstos. Em geral, são identificadas pelo número 4, embora existam outras classes.'
+          'body': 'As ações preferenciais podem oferecer prioridade em determinados pagamentos, como dividendos ou reembolso de capital, conforme seus direitos previstos. Em geral, são identificadas pelo número 4, embora existam outras classes.',
         },
         {
           'heading': 'Como comparar?',
-          'body': 'É importante consultar os direitos de cada classe, a liquidez, os custos e as informações oficiais da companhia. O tipo de ação, por si só, não garante maior retorno.'
-        }
+          'body': 'É importante consultar os direitos de cada classe, a liquidez, os custos e as informações oficiais da companhia. O tipo de ação, por si só, não garante maior retorno.',
+        },
       ],
       'question': 'O que normalmente caracteriza uma ação ordinária (ON)?',
       'answers': [
         'Garantia de valorização',
         'Pagamento obrigatório mensal',
         'Direito de voto, conforme as regras aplicáveis',
-        'Ausência de risco de mercado'
+        'Ausência de risco de mercado',
       ],
       'correct': 2,
-      'explanation': 'A ação ordinária geralmente concede direito de voto. Isso não garante valorização nem dividendos maiores.'
+      'explanation': 'A ação ordinária geralmente concede direito de voto. Isso não garante valorização nem dividendos maiores.',
     },
     {
       'title': 'O que são Fundos Imobiliários (FIIs)?',
@@ -72,26 +74,26 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'Entendendo os FIIs',
-          'body': 'Um Fundo de Investimento Imobiliário reúne recursos de diversos investidores para aplicar conforme uma política definida. Suas cotas podem ser negociadas na bolsa, quando admitidas à negociação.'
+          'body': 'Um Fundo de Investimento Imobiliário reúne recursos de diversos investidores para aplicar conforme uma política definida. Suas cotas podem ser negociadas na bolsa, quando admitidas à negociação.',
         },
         {
           'heading': 'Tipos de fundos',
-          'body': 'Alguns FIIs investem em imóveis físicos, como galpões logísticos, escritórios e shopping centers. Outros investem em títulos e recebíveis imobiliários. Existem também fundos com estratégias variadas.'
+          'body': 'Alguns FIIs investem em imóveis físicos, como galpões logísticos, escritórios e shopping centers. Outros investem em títulos e recebíveis imobiliários. Existem também fundos com estratégias variadas.',
         },
         {
           'heading': 'O que o cotista possui?',
-          'body': 'Quem compra uma cota participa economicamente do fundo, de acordo com suas regras. Isso não significa ser proprietário direto de um imóvel específico nem ter direito de uso sobre ele.'
-        }
+          'body': 'Quem compra uma cota participa economicamente do fundo, de acordo com suas regras. Isso não significa ser proprietário direto de um imóvel específico nem ter direito de uso sobre ele.',
+        },
       ],
       'question': 'Qual alternativa descreve melhor um FII?',
       'answers': [
         'Um imóvel com aluguel garantido',
         'Uma conta bancária sem risco',
         'Uma ação ordinária de uma construtora',
-        'Um fundo que investe em ativos relacionados ao mercado imobiliário'
+        'Um fundo que investe em ativos relacionados ao mercado imobiliário',
       ],
       'correct': 3,
-      'explanation': 'FIIs reúnem recursos para investir em ativos relacionados ao setor imobiliário. Seus resultados e suas cotas podem oscilar.'
+      'explanation': 'FIIs reúnem recursos para investir em ativos relacionados ao setor imobiliário. Seus resultados e suas cotas podem oscilar.',
     },
     {
       'title': 'Rendimentos e riscos dos FIIs',
@@ -99,26 +101,26 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'De onde vêm os rendimentos?',
-          'body': 'Os resultados de um FII podem vir de aluguéis, juros de títulos imobiliários e outras receitas. As distribuições dependem dos resultados e das regras aplicáveis.'
+          'body': 'Os resultados de um FII podem vir de aluguéis, juros de títulos imobiliários e outras receitas. As distribuições dependem dos resultados e das regras aplicáveis.',
         },
         {
           'heading': 'Principais riscos',
-          'body': 'Os riscos incluem imóveis vagos, inadimplência, oscilações dos juros e queda no preço das cotas. Fundos de recebíveis também estão expostos ao risco de crédito.'
+          'body': 'Os riscos incluem imóveis vagos, inadimplência, oscilações dos juros e queda no preço das cotas. Fundos de recebíveis também estão expostos ao risco de crédito.',
         },
         {
           'heading': 'Como estudar um FII?',
-          'body': 'Leia relatórios gerenciais, observe a diversificação, a ocupação, os custos e a qualidade dos ativos. Distribuições passadas não garantem rendimentos futuros.'
-        }
+          'body': 'Leia relatórios gerenciais, observe a diversificação, a ocupação, os custos e a qualidade dos ativos. Distribuições passadas não garantem rendimentos futuros.',
+        },
       ],
       'question': 'Qual afirmação sobre os rendimentos dos FIIs está correta?',
       'answers': [
         'São sempre iguais todos os meses',
         'Podem variar conforme os resultados e os riscos do fundo',
         'São garantidos pelo governo',
-        'Nunca sofrem influência da economia'
+        'Nunca sofrem influência da economia',
       ],
       'correct': 1,
-      'explanation': 'Os rendimentos podem variar e não são garantidos. É importante estudar os riscos e os relatórios do fundo.'
+      'explanation': 'Os rendimentos podem variar e não são garantidos. É importante estudar os riscos e os relatórios do fundo.',
     },
     {
       'title': 'O que são ETFs?',
@@ -126,26 +128,26 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'Conhecendo os ETFs',
-          'body': 'ETF significa Exchange Traded Fund. É um fundo negociado em bolsa que normalmente busca acompanhar um índice ou uma estratégia definida.'
+          'body': 'ETF significa Exchange Traded Fund. É um fundo negociado em bolsa que normalmente busca acompanhar um índice ou uma estratégia definida.',
         },
         {
           'heading': 'Diversificação',
-          'body': 'Um ETF pode oferecer exposição a vários ativos por meio de uma única cota. O nível de diversificação depende da estratégia e não elimina o risco de perdas.'
+          'body': 'Um ETF pode oferecer exposição a vários ativos por meio de uma única cota. O nível de diversificação depende da estratégia e não elimina o risco de perdas.',
         },
         {
           'heading': 'Custos e riscos',
-          'body': 'Avalie a taxa de administração, a liquidez, o índice acompanhado e os custos de negociação. ETFs também podem perder valor.'
-        }
+          'body': 'Avalie a taxa de administração, a liquidez, o índice acompanhado e os custos de negociação. ETFs também podem perder valor.',
+        },
       ],
       'question': 'Qual é uma característica comum dos ETFs?',
       'answers': [
         'São sempre livres de risco',
         'Garantem o mesmo rendimento do mês anterior',
         'Podem oferecer exposição a uma cesta de ativos em uma única cota',
-        'Precisam investir exclusivamente em imóveis'
+        'Precisam investir exclusivamente em imóveis',
       ],
       'correct': 2,
-      'explanation': 'Muitos ETFs oferecem exposição a uma cesta de ativos. A estratégia e os riscos variam conforme cada fundo.'
+      'explanation': 'Muitos ETFs oferecem exposição a uma cesta de ativos. A estratégia e os riscos variam conforme cada fundo.',
     },
     {
       'title': 'Como comparar ações, FIIs e ETFs',
@@ -153,30 +155,31 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       'sections': [
         {
           'heading': 'O que cada ativo representa?',
-          'body': 'Ações representam participação em empresas. FIIs investem em ativos relacionados ao mercado imobiliário. ETFs são fundos negociados em bolsa que seguem um índice ou uma estratégia.'
+          'body': 'Ações representam participação em empresas. FIIs investem em ativos relacionados ao mercado imobiliário. ETFs são fundos negociados em bolsa que seguem um índice ou uma estratégia.',
         },
         {
           'heading': 'Objetivos e riscos',
-          'body': 'Considere objetivos financeiros, prazo, tolerância a perdas, liquidez, custos e diversificação. Nenhuma dessas categorias garante lucro ou é adequada para todas as pessoas.'
+          'body': 'Considere objetivos financeiros, prazo, tolerância a perdas, liquidez, custos e diversificação. Nenhuma dessas categorias garante lucro ou é adequada para todas as pessoas.',
         },
         {
           'heading': 'Pesquise antes de decidir',
-          'body': 'Consulte documentos oficiais, informações da B3 e relatórios dos fundos. Compare informações equivalentes e não tome decisões apenas com base em preços ou rendimentos passados.'
-        }
+          'body': 'Consulte documentos oficiais, informações da B3 e relatórios dos fundos. Compare informações equivalentes e não tome decisões apenas com base em preços ou rendimentos passados.',
+        },
       ],
       'question': 'O que é importante ao comparar ações, FIIs e ETFs?',
       'answers': [
         'Escolher sempre o ativo com menor preço',
         'Considerar objetivos, riscos, custos, liquidez e diversificação',
         'Investir no ativo que mais subiu ontem',
-        'Ignorar documentos e relatórios'
+        'Ignorar documentos e relatórios',
       ],
       'correct': 1,
-      'explanation': 'A comparação deve considerar os objetivos e as características e riscos de cada investimento. O desempenho passado não garante resultados futuros.'
+      'explanation': 'A comparação deve considerar os objetivos e as características e riscos de cada investimento. O desempenho passado não garante resultados futuros.',
     },
   ];
 
   Set<int> completedLessons = {};
+  bool bossApproved = false;
   int? activeLesson;
   int? selectedAnswer;
   bool showResult = false;
@@ -198,8 +201,13 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       }
     }
 
+    final approved = await GamificationService.isBossApproved(3);
+
     if (mounted) {
-      setState(() => completedLessons = completed);
+      setState(() {
+        completedLessons = completed;
+        bossApproved = approved;
+      });
     }
   }
 
@@ -217,6 +225,23 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
       selectedAnswer = null;
       showResult = false;
     });
+  }
+
+  Future<void> _openBossQuiz() async {
+    if (completedLessons.length != lessons.length) return;
+
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => BossQuizScreen(
+          moduleNumber: 3,
+          moduleTitle: 'Ações, FIIs e ETFs',
+          questions: BossQuizScreen.module03Questions,
+        ),
+      ),
+    );
+
+    await _loadProgress();
   }
 
   @override
@@ -267,9 +292,7 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
         LinearProgressIndicator(
           value: progress,
           backgroundColor: AuvixTheme.surface2,
-          valueColor: const AlwaysStoppedAnimation<Color>(
-            AuvixTheme.accent,
-          ),
+          valueColor: const AlwaysStoppedAnimation<Color>(AuvixTheme.accent),
         ),
         const SizedBox(height: 8),
         Text(
@@ -291,9 +314,7 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
                     : AuvixTheme.surface2,
                 child: Icon(
                   completed ? Icons.check : Icons.menu_book,
-                  color: completed
-                      ? AuvixTheme.background
-                      : AuvixTheme.accent,
+                  color: completed ? AuvixTheme.background : AuvixTheme.accent,
                 ),
               ),
               title: Text(
@@ -325,6 +346,76 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(color: AuvixTheme.muted, fontSize: 12),
         ),
+        if (completedLessons.length == lessons.length) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AuvixTheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: bossApproved
+                    ? AuvixTheme.accent
+                    : const Color(0xFFFFC857),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Image.asset(
+                      bossApproved
+                          ? 'assets/gamification/achievement_medal.png'
+                          : 'assets/gamification/achievement_shield.png',
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            bossApproved
+                                ? 'CHEFÃO APROVADO'
+                                : 'DESAFIO FINAL DO MÓDULO',
+                            style: const TextStyle(
+                              color: AuvixTheme.text,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            bossApproved
+                                ? 'Você conquistou a aprovação deste módulo.'
+                                : 'Conclua o desafio e alcance pelo menos 70% para avançar.',
+                            style: const TextStyle(
+                              color: AuvixTheme.muted,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (!bossApproved) ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _openBossQuiz,
+                      icon: const Icon(Icons.workspace_premium_rounded),
+                      label: const Text('Enfrentar chefão'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -353,31 +444,33 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
           style: const TextStyle(color: AuvixTheme.muted),
         ),
         const SizedBox(height: 20),
-        ...sections.map((section) => Padding(
-              padding: const EdgeInsets.only(bottom: 22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    section['heading']!,
-                    style: const TextStyle(
-                      color: AuvixTheme.accent,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+        ...sections.map(
+          (section) => Padding(
+            padding: const EdgeInsets.only(bottom: 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  section['heading']!,
+                  style: const TextStyle(
+                    color: AuvixTheme.accent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    section['body']!,
-                    style: const TextStyle(
-                      color: AuvixTheme.text,
-                      fontSize: 16,
-                      height: 1.5,
-                    ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  section['body']!,
+                  style: const TextStyle(
+                    color: AuvixTheme.text,
+                    fontSize: 16,
+                    height: 1.5,
                   ),
-                ],
-              ),
-            )),
+                ),
+              ],
+            ),
+          ),
+        ),
         const Divider(color: AuvixTheme.surface2),
         const SizedBox(height: 16),
         const Text(
@@ -391,10 +484,7 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
         const SizedBox(height: 12),
         Text(
           lesson['question'] as String,
-          style: const TextStyle(
-            color: AuvixTheme.text,
-            fontSize: 16,
-          ),
+          style: const TextStyle(color: AuvixTheme.text, fontSize: 16),
         ),
         const SizedBox(height: 12),
         ...List.generate(answers.length, (answerIndex) {
@@ -417,13 +507,17 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
             child: RadioListTile<int>(
               value: answerIndex,
               groupValue: selectedAnswer,
-              onChanged: showResult ? null : (value) {
-                setState(() => selectedAnswer = value);
-              },
+              onChanged: showResult
+                  ? null
+                  : (value) {
+                      setState(() => selectedAnswer = value);
+                    },
               activeColor: AuvixTheme.accent,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               title: Text(
-                String.fromCharCode(65 + answerIndex) + ". " + answers[answerIndex],
+                String.fromCharCode(65 + answerIndex) +
+                    ". " +
+                    answers[answerIndex],
                 style: TextStyle(
                   color: showResult && answerIndex == correct
                       ? AuvixTheme.background

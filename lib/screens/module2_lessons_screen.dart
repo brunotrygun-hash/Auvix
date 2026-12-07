@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../services/user_preferences.dart';
+import '../services/gamification_service.dart';
+import 'boss_quiz_screen.dart';
 
 import '../theme/auvix_theme.dart';
 
@@ -12,37 +15,32 @@ class Module2LessonsScreen extends StatefulWidget {
 
 class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
   final Set<int> completedLessons = {};
+  bool bossApproved = false;
 
   static const List<Map<String, dynamic>> lessons = [
     {
       'title': 'O que é a Bolsa de Valores?',
       'duration': '6 minutos',
-      'description':
-          'Entenda o papel da Bolsa, por que ela existe e como aproxima investidores e empresas.',
+      'description': 'Entenda o papel da Bolsa, por que ela existe e como aproxima investidores e empresas.',
       'sections': [
         {
           'title': '1. O que é uma Bolsa de Valores?',
-          'body':
-              'A Bolsa de Valores é um ambiente organizado em que determinados ativos financeiros podem ser negociados. No Brasil, a principal infraestrutura desse mercado é a B3. Nela, investidores podem negociar ações e outros produtos financeiros conforme as regras de cada mercado.'
+          'body': 'A Bolsa de Valores é um ambiente organizado em que determinados ativos financeiros podem ser negociados. No Brasil, a principal infraestrutura desse mercado é a B3. Nela, investidores podem negociar ações e outros produtos financeiros conforme as regras de cada mercado.',
         },
         {
           'title': '2. Por que a Bolsa existe?',
-          'body':
-              'Empresas podem utilizar o mercado de capitais para captar recursos para seus planos de crescimento. Os investidores, por sua vez, podem comprar ativos buscando participar dos resultados de uma empresa ou obter retorno financeiro. A negociação também permite que investidores comprem e vendam ativos entre si.'
+          'body': 'Empresas podem utilizar o mercado de capitais para captar recursos para seus planos de crescimento. Os investidores, por sua vez, podem comprar ativos buscando participar dos resultados de uma empresa ou obter retorno financeiro. A negociação também permite que investidores comprem e vendam ativos entre si.',
         },
         {
           'title': '3. O que é uma ação?',
-          'body':
-              'Uma ação representa uma fração do capital social de uma companhia. Ao comprar uma ação, você passa a ter participação naquela empresa, conforme os direitos associados à classe da ação. Isso não significa retorno garantido: o preço pode cair e o investidor pode perder parte ou todo o valor aplicado.'
+          'body': 'Uma ação representa uma fração do capital social de uma companhia. Ao comprar uma ação, você passa a ter participação naquela empresa, conforme os direitos associados à classe da ação. Isso não significa retorno garantido: o preço pode cair e o investidor pode perder parte ou todo o valor aplicado.',
         },
         {
           'title': '4. A Bolsa não é uma máquina de lucro',
-          'body':
-              'Os preços variam conforme expectativas, resultados das empresas, condições econômicas e decisões dos participantes do mercado. Investir exige planejamento, conhecimento dos riscos e atenção ao prazo dos objetivos. Resultados passados não garantem resultados futuros.'
+          'body': 'Os preços variam conforme expectativas, resultados das empresas, condições econômicas e decisões dos participantes do mercado. Investir exige planejamento, conhecimento dos riscos e atenção ao prazo dos objetivos. Resultados passados não garantem resultados futuros.',
         },
       ],
-      'question':
-          'Qual é uma das funções do mercado de ações?',
+      'question': 'Qual é uma das funções do mercado de ações?',
       'answers': [
         'Garantir lucro a todas as pessoas que investem.',
         'Permitir a negociação de ações e ajudar empresas a captar recursos.',
@@ -50,34 +48,28 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         'Garantir que nenhuma empresa tenha prejuízo.',
       ],
       'correct': 1,
-      'explanation':
-          'A Bolsa organiza a negociação de ações. O mercado de capitais também pode ajudar empresas a captar recursos, mas não garante lucro aos investidores.',
+      'explanation': 'A Bolsa organiza a negociação de ações. O mercado de capitais também pode ajudar empresas a captar recursos, mas não garante lucro aos investidores.',
     },
     {
       'title': 'Como funciona a B3?',
       'duration': '7 minutos',
-      'description':
-          'Conheça a B3, as corretoras, os sistemas de negociação e o caminho de uma ordem.',
+      'description': 'Conheça a B3, as corretoras, os sistemas de negociação e o caminho de uma ordem.',
       'sections': [
         {
           'title': '1. O que é a B3?',
-          'body':
-              'A B3 é a empresa que opera infraestrutura para diferentes mercados financeiros no Brasil. Entre suas atividades estão os ambientes de negociação, o registro de operações e serviços relacionados à compensação, liquidação e custódia, conforme o mercado e o produto.'
+          'body': 'A B3 é a empresa que opera infraestrutura para diferentes mercados financeiros no Brasil. Entre suas atividades estão os ambientes de negociação, o registro de operações e serviços relacionados à compensação, liquidação e custódia, conforme o mercado e o produto.',
         },
         {
           'title': '2. Qual é o papel da corretora?',
-          'body':
-              'Em geral, o investidor utiliza uma instituição autorizada, como uma corretora, para acessar o mercado. Pelo aplicativo ou plataforma, informa qual ativo deseja negociar, a quantidade e as condições da ordem. Antes de investir, é importante verificar custos, serviços e se a instituição está devidamente autorizada.'
+          'body': 'Em geral, o investidor utiliza uma instituição autorizada, como uma corretora, para acessar o mercado. Pelo aplicativo ou plataforma, informa qual ativo deseja negociar, a quantidade e as condições da ordem. Antes de investir, é importante verificar custos, serviços e se a instituição está devidamente autorizada.',
         },
         {
           'title': '3. Como uma ordem chega ao mercado?',
-          'body':
-              'O investidor envia uma ordem pela plataforma da corretora. A ordem é encaminhada ao ambiente de negociação, onde pode ser executada se houver condições compatíveis com as regras do mercado. Enviar uma ordem não significa que ela será necessariamente executada.'
+          'body': 'O investidor envia uma ordem pela plataforma da corretora. A ordem é encaminhada ao ambiente de negociação, onde pode ser executada se houver condições compatíveis com as regras do mercado. Enviar uma ordem não significa que ela será necessariamente executada.',
         },
         {
           'title': '4. Negociação, liquidação e custódia',
-          'body':
-              'A negociação é a etapa em que compradores e vendedores combinam uma operação conforme as regras do mercado. A liquidação envolve a conclusão financeira e a entrega dos ativos nos prazos aplicáveis. A custódia corresponde aos serviços de guarda e controle dos ativos. Essas etapas são diferentes, embora façam parte do funcionamento do mercado.'
+          'body': 'A negociação é a etapa em que compradores e vendedores combinam uma operação conforme as regras do mercado. A liquidação envolve a conclusão financeira e a entrega dos ativos nos prazos aplicáveis. A custódia corresponde aos serviços de guarda e controle dos ativos. Essas etapas são diferentes, embora façam parte do funcionamento do mercado.',
         },
       ],
       'question':
@@ -89,38 +81,31 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         'Eliminar os riscos de investir em renda variável.',
       ],
       'correct': 2,
-      'explanation':
-          'A corretora oferece acesso ao mercado e encaminha ordens. A execução depende das condições e regras aplicáveis; não há garantia de lucro.',
+      'explanation': 'A corretora oferece acesso ao mercado e encaminha ordens. A execução depende das condições e regras aplicáveis; não há garantia de lucro.',
     },
     {
       'title': 'Entendendo os códigos das ações',
       'duration': '7 minutos',
-      'description':
-          'Aprenda a interpretar tickers e a conferir o ativo correto antes de negociar.',
+      'description': 'Aprenda a interpretar tickers e a conferir o ativo correto antes de negociar.',
       'sections': [
         {
           'title': '1. O que é um ticker?',
-          'body':
-              'Ticker é o código usado para identificar um ativo negociado no mercado. No Brasil, códigos de ações costumam combinar letras com um número final. O código facilita a pesquisa na plataforma, mas deve sempre ser conferido junto ao nome da companhia e às características do ativo.'
+          'body': 'Ticker é o código usado para identificar um ativo negociado no mercado. No Brasil, códigos de ações costumam combinar letras com um número final. O código facilita a pesquisa na plataforma, mas deve sempre ser conferido junto ao nome da companhia e às características do ativo.',
         },
         {
           'title': '2. O que os números podem indicar?',
-          'body':
-              'Em muitos tickers de ações brasileiras, o número final ajuda a identificar a classe ou modalidade do papel. Por exemplo, final 3 é frequentemente associado a ações ordinárias, enquanto final 4 é frequentemente associado a ações preferenciais. Existem outros finais e particularidades; por isso, não se deve presumir que todos os códigos seguem uma regra simples.'
+          'body': 'Em muitos tickers de ações brasileiras, o número final ajuda a identificar a classe ou modalidade do papel. Por exemplo, final 3 é frequentemente associado a ações ordinárias, enquanto final 4 é frequentemente associado a ações preferenciais. Existem outros finais e particularidades; por isso, não se deve presumir que todos os códigos seguem uma regra simples.',
         },
         {
           'title': '3. Exemplos conhecidos',
-          'body':
-              'PETR4 é um exemplo de ticker associado a ações preferenciais da Petrobras; VALE3 é um exemplo de ticker associado a ações ordinárias da Vale. Os exemplos servem para aprendizado e não representam recomendação de compra. O cadastro e as características de cada ativo devem ser conferidos na fonte oficial ou na plataforma utilizada.'
+          'body': 'PETR4 é um exemplo de ticker associado a ações preferenciais da Petrobras; VALE3 é um exemplo de ticker associado a ações ordinárias da Vale. Os exemplos servem para aprendizado e não representam recomendação de compra. O cadastro e as características de cada ativo devem ser conferidos na fonte oficial ou na plataforma utilizada.',
         },
         {
           'title': '4. Atenção antes de enviar a ordem',
-          'body':
-              'Antes de negociar, confira o código, o nome do emissor, a classe do ativo, a quantidade, o preço e o tipo de ordem. Ativos com códigos parecidos podem ter direitos e características diferentes. Uma conferência cuidadosa ajuda a evitar operações feitas por engano.'
+          'body': 'Antes de negociar, confira o código, o nome do emissor, a classe do ativo, a quantidade, o preço e o tipo de ordem. Ativos com códigos parecidos podem ter direitos e características diferentes. Uma conferência cuidadosa ajuda a evitar operações feitas por engano.',
         },
       ],
-      'question':
-          'Por que é importante conferir o ticker e o nome do ativo antes de negociar?',
+      'question': 'Por que é importante conferir o ticker e o nome do ativo antes de negociar?',
       'answers': [
         'Porque todos os tickers representam exatamente o mesmo ativo.',
         'Porque conferir o ativo elimina qualquer possibilidade de prejuízo.',
@@ -128,38 +113,31 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         'Porque códigos parecidos podem identificar ativos diferentes.',
       ],
       'correct': 3,
-      'explanation':
-          'A conferência ajuda a identificar corretamente o ativo e suas características. Ela reduz erros operacionais, mas não elimina os riscos de mercado.',
+      'explanation': 'A conferência ajuda a identificar corretamente o ativo e suas características. Ela reduz erros operacionais, mas não elimina os riscos de mercado.',
     },
     {
       'title': 'Como funcionam as compras e vendas',
       'duration': '8 minutos',
-      'description':
-          'Conheça ordens, preços, quantidade, liquidez e cuidados básicos ao negociar.',
+      'description': 'Conheça ordens, preços, quantidade, liquidez e cuidados básicos ao negociar.',
       'sections': [
         {
           'title': '1. Como comprar ou vender',
-          'body':
-              'Na plataforma da corretora, o investidor seleciona o ativo, informa a quantidade e define as condições da ordem. Uma ordem de compra busca adquirir o ativo; uma ordem de venda busca negociá-lo para outro participante. Antes de confirmar, revise todas as informações exibidas.'
+          'body': 'Na plataforma da corretora, o investidor seleciona o ativo, informa a quantidade e define as condições da ordem. Uma ordem de compra busca adquirir o ativo; uma ordem de venda busca negociá-lo para outro participante. Antes de confirmar, revise todas as informações exibidas.',
         },
         {
           'title': '2. Ordem a mercado e ordem limitada',
-          'body':
-              'Uma ordem a mercado busca execução pelos preços disponíveis, conforme as regras do ambiente de negociação. O preço final pode variar em relação ao último preço visto. Uma ordem limitada estabelece um preço máximo de compra ou mínimo de venda, mas pode não ser executada se o mercado não alcançar condições compatíveis.'
+          'body': 'Uma ordem a mercado busca execução pelos preços disponíveis, conforme as regras do ambiente de negociação. O preço final pode variar em relação ao último preço visto. Uma ordem limitada estabelece um preço máximo de compra ou mínimo de venda, mas pode não ser executada se o mercado não alcançar condições compatíveis.',
         },
         {
           'title': '3. O que é liquidez?',
-          'body':
-              'Liquidez é a facilidade de negociar um ativo sem provocar grande impacto em seu preço. Ativos com mais participantes e ofertas disponíveis podem apresentar maior liquidez, mas isso não é garantido em todas as situações. Em ativos pouco negociados, pode ser mais difícil encontrar uma contraparte pelo preço desejado.'
+          'body': 'Liquidez é a facilidade de negociar um ativo sem provocar grande impacto em seu preço. Ativos com mais participantes e ofertas disponíveis podem apresentar maior liquidez, mas isso não é garantido em todas as situações. Em ativos pouco negociados, pode ser mais difícil encontrar uma contraparte pelo preço desejado.',
         },
         {
           'title': '4. Custos e prazos',
-          'body':
-              'Uma operação pode envolver taxas, emolumentos, tributos e outros custos, dependendo do produto, da instituição e da situação do investidor. A liquidação também segue prazos específicos. Consulte as condições da corretora e as regras vigentes antes de operar; não considere apenas o preço da ação.'
+          'body': 'Uma operação pode envolver taxas, emolumentos, tributos e outros custos, dependendo do produto, da instituição e da situação do investidor. A liquidação também segue prazos específicos. Consulte as condições da corretora e as regras vigentes antes de operar; não considere apenas o preço da ação.',
         },
       ],
-      'question':
-          'Qual é uma característica de uma ordem limitada?',
+      'question': 'Qual é uma característica de uma ordem limitada?',
       'answers': [
         'Ela garante execução imediata em qualquer situação.',
         'Ela estabelece um limite de preço, mas pode não ser executada.',
@@ -167,34 +145,28 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         'Ela elimina todos os custos da operação.',
       ],
       'correct': 1,
-      'explanation':
-          'A ordem limitada define o preço máximo aceito na compra ou o mínimo aceito na venda. Se não houver condições compatíveis, a ordem pode ficar sem execução.',
+      'explanation': 'A ordem limitada define o preço máximo aceito na compra ou o mínimo aceito na venda. Se não houver condições compatíveis, a ordem pode ficar sem execução.',
     },
     {
       'title': 'O que faz os preços subirem e descerem?',
       'duration': '8 minutos',
-      'description':
-          'Descubra como oferta, demanda, expectativas e notícias influenciam os preços.',
+      'description': 'Descubra como oferta, demanda, expectativas e notícias influenciam os preços.',
       'sections': [
         {
           'title': '1. Oferta e demanda',
-          'body':
-              'O preço de negociação surge do encontro entre ofertas de compra e de venda. Quando compradores aceitam pagar preços mais altos e as ofertas disponíveis são absorvidas, o preço pode subir. Quando vendedores aceitam preços menores e predominam ofertas de venda, o preço pode cair. A dinâmica depende das ordens presentes no mercado.'
+          'body': 'O preço de negociação surge do encontro entre ofertas de compra e de venda. Quando compradores aceitam pagar preços mais altos e as ofertas disponíveis são absorvidas, o preço pode subir. Quando vendedores aceitam preços menores e predominam ofertas de venda, o preço pode cair. A dinâmica depende das ordens presentes no mercado.',
         },
         {
           'title': '2. Resultados das empresas',
-          'body':
-              'Receita, custos, lucro, endividamento, perspectivas de crescimento e decisões de gestão podem influenciar a avaliação de uma companhia. Um resultado positivo não significa necessariamente que a ação subirá: o mercado também compara os números com as expectativas anteriores e considera riscos futuros.'
+          'body': 'Receita, custos, lucro, endividamento, perspectivas de crescimento e decisões de gestão podem influenciar a avaliação de uma companhia. Um resultado positivo não significa necessariamente que a ação subirá: o mercado também compara os números com as expectativas anteriores e considera riscos futuros.',
         },
         {
           'title': '3. Economia e acontecimentos',
-          'body':
-              'Juros, inflação, câmbio, atividade econômica, acontecimentos internacionais e mudanças regulatórias podem influenciar os preços. O efeito não é igual para todas as empresas. Uma alteração econômica pode beneficiar alguns setores e prejudicar outros, dependendo de suas características.'
+          'body': 'Juros, inflação, câmbio, atividade econômica, acontecimentos internacionais e mudanças regulatórias podem influenciar os preços. O efeito não é igual para todas as empresas. Uma alteração econômica pode beneficiar alguns setores e prejudicar outros, dependendo de suas características.',
         },
         {
           'title': '4. Expectativas e volatilidade',
-          'body':
-              'Os preços refletem não apenas o que já aconteceu, mas também as expectativas dos participantes sobre o futuro. Por isso, uma notícia pode provocar oscilações rápidas e imprevisíveis. Volatilidade é a intensidade das variações de preço; ela não permite saber com certeza qual será o próximo movimento.'
+          'body': 'Os preços refletem não apenas o que já aconteceu, mas também as expectativas dos participantes sobre o futuro. Por isso, uma notícia pode provocar oscilações rápidas e imprevisíveis. Volatilidade é a intensidade das variações de preço; ela não permite saber com certeza qual será o próximo movimento.',
         },
       ],
       'question':
@@ -206,8 +178,7 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         'Uma regra que garante valorização todos os meses.',
       ],
       'correct': 2,
-      'explanation':
-          'Os preços podem ser influenciados por vários fatores, incluindo oferta e demanda, resultados empresariais, expectativas e condições econômicas. Não existe garantia de valorização.',
+      'explanation': 'Os preços podem ser influenciados por vários fatores, incluindo oferta e demanda, resultados empresariais, expectativas e condições econômicas. Não existe garantia de valorização.',
     },
   ];
 
@@ -222,17 +193,39 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
     final loaded = <int>{};
 
     for (var i = 1; i <= lessons.length; i++) {
-      if (prefs.getBool('module_02_lesson_${i.toString().padLeft(2, '0')}_completed') ?? false) {
+      if (prefs.getBool(
+            'module_02_lesson_${i.toString().padLeft(2, '0')}_completed',
+          ) ??
+          false) {
         loaded.add(i);
       }
     }
 
+    final approved = await GamificationService.isBossApproved(2);
     if (!mounted) return;
     setState(() {
+      bossApproved = approved;
       completedLessons
         ..clear()
         ..addAll(loaded);
     });
+  }
+
+  Future<void> _openBossQuiz() async {
+    if (completedLessons.length != lessons.length) return;
+
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => BossQuizScreen(
+          moduleNumber: 2,
+          moduleTitle: 'Conhecendo a Bolsa de Valores',
+          questions: BossQuizScreen.module02Questions,
+        ),
+      ),
+    );
+
+    await _loadProgress();
   }
 
   @override
@@ -254,10 +247,7 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
         children: [
           Text(
             'Conhecendo a Bolsa de Valores',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -415,6 +405,76 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
             );
           }),
           const SizedBox(height: 12),
+          if (completedLessons.length == lessons.length) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AuvixTheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: bossApproved
+                      ? AuvixTheme.accent
+                      : const Color(0xFFFFC857),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Image.asset(
+                        bossApproved
+                            ? 'assets/gamification/achievement_medal.png'
+                            : 'assets/gamification/achievement_shield.png',
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              bossApproved
+                                  ? 'CHEFÃO APROVADO'
+                                  : 'DESAFIO FINAL DO MÓDULO',
+                              style: const TextStyle(
+                                color: AuvixTheme.text,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              bossApproved
+                                  ? 'Você conquistou a aprovação deste módulo.'
+                                  : 'Conclua o desafio e alcance pelo menos 70% para avançar.',
+                              style: const TextStyle(
+                                color: AuvixTheme.muted,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!bossApproved) ...[
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _openBossQuiz,
+                        icon: const Icon(Icons.workspace_premium_rounded),
+                        label: const Text('Enfrentar chefão'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const Text(
             'Conteúdo educacional. Não constitui recomendação de compra ou venda de ativos.',
             textAlign: TextAlign.center,
@@ -504,8 +564,7 @@ class _Module2LessonDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final sections =
-        widget.lesson['sections'] as List<Map<String, String>>;
+    final sections = widget.lesson['sections'] as List<Map<String, String>>;
     final answers = widget.lesson['answers'] as List<String>;
 
     return Scaffold(
@@ -593,10 +652,7 @@ class _Module2LessonDetailScreenState
                   const SizedBox(height: 10),
                   Text(
                     section['body']!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.7,
-                    ),
+                    style: const TextStyle(fontSize: 14, height: 1.7),
                   ),
                 ],
               ),
@@ -650,9 +706,7 @@ class _Module2LessonDetailScreenState
                   Color borderColor = const Color(0xFF183A4A);
                   if (answerChecked && index == correctIndex) {
                     borderColor = AuvixTheme.accent;
-                  } else if (answerChecked &&
-                      isSelected &&
-                      !answerCorrect) {
+                  } else if (answerChecked && isSelected && !answerCorrect) {
                     borderColor = AuvixTheme.danger;
                   } else if (isSelected) {
                     borderColor = AuvixTheme.accent;
@@ -678,14 +732,10 @@ class _Module2LessonDetailScreenState
                               });
                             },
                       activeColor: AuvixTheme.accent,
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 8),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                       title: Text(
                         entry.value,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
+                        style: const TextStyle(fontSize: 13, height: 1.4),
                       ),
                     ),
                   );
@@ -716,10 +766,7 @@ class _Module2LessonDetailScreenState
                         const SizedBox(height: 7),
                         Text(
                           widget.lesson['explanation'] as String,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            height: 1.6,
-                          ),
+                          style: const TextStyle(fontSize: 13, height: 1.6),
                         ),
                       ],
                     ),
@@ -756,8 +803,7 @@ class _Module2LessonDetailScreenState
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed:
-                          selectedAnswer == null ? null : _checkAnswer,
+                      onPressed: selectedAnswer == null ? null : _checkAnswer,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AuvixTheme.accent,
                         foregroundColor: AuvixTheme.background,

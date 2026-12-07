@@ -111,6 +111,197 @@ class BossQuizScreen extends StatefulWidget {
     ),
   ];
 
+  static const module02Questions = <BossQuestion>[
+    BossQuestion(
+      question: 'Qual é a principal função da B3?',
+      answers: [
+        'Definir o lucro das empresas.',
+        'Administrar ambientes de negociação e infraestrutura do mercado.',
+        'Garantir ganhos aos investidores.',
+        'Escolher ações para cada pessoa.',
+      ],
+      correctAnswer: 1,
+      explanation: 'A B3 oferece infraestrutura para negociação, registro e liquidação de operações.',
+    ),
+    BossQuestion(
+      question: 'Qual é o papel de uma corretora?',
+      answers: [
+        'Garantir lucro nos investimentos.',
+        'Substituir o Banco Central.',
+        'Intermediar o acesso aos produtos e mercados financeiros.',
+        'Definir o preço futuro das ações.',
+      ],
+      correctAnswer: 2,
+      explanation: 'A corretora permite ao investidor acessar produtos e ambientes de negociação.',
+    ),
+    BossQuestion(
+      question: 'O que é ticker?',
+      answers: [
+        'Código que identifica um ativo na bolsa.',
+        'Quantidade de lucro da empresa.',
+        'Taxa de juros da economia.',
+        'Número da conta bancária.',
+      ],
+      correctAnswer: 0,
+      explanation: 'Ticker é o código utilizado para identificar um ativo negociado na bolsa.',
+    ),
+    BossQuestion(
+      question: 'Qual a diferença entre ordem a mercado e ordem limitada?',
+      answers: [
+        'A limitada sempre garante lucro.',
+        'A ordem a mercado só serve para venda.',
+        'As duas são executadas obrigatoriamente pelo mesmo preço.',
+        'A mercado prioriza execução; a limitada estabelece um preço máximo ou mínimo.',
+      ],
+      correctAnswer: 3,
+      explanation: 'A ordem limitada define o preço aceito; a ordem a mercado prioriza a execução disponível.',
+    ),
+  ];
+
+  static const module03Questions = <BossQuestion>[
+    BossQuestion(
+      question: 'O que significa comprar uma ação?',
+      answers: [
+        'Emprestar dinheiro ao governo.',
+        'Tornar-se proprietário de uma pequena parte da empresa.',
+        'Garantir juros mensais.',
+        'Adquirir um título de renda fixa.',
+      ],
+      correctAnswer: 1,
+      explanation:
+          'A ação representa uma fração do capital social de uma companhia.',
+    ),
+    BossQuestion(
+      question: 'Qual característica está associada às ações ordinárias (ON)?',
+      answers: [
+        'Garantia de dividendos fixos.',
+        'Ausência de riscos.',
+        'Direito de voto nas assembleias, conforme as regras aplicáveis.',
+        'Resgate obrigatório pelo valor investido.',
+      ],
+      correctAnswer: 2,
+      explanation: 'As ações ordinárias normalmente conferem direito de voto ao acionista.',
+    ),
+    BossQuestion(
+      question: 'Como funciona um Fundo de Investimento Imobiliário?',
+      answers: [
+        'Reúne recursos para investir em ativos ligados ao mercado imobiliário.',
+        'Garante valorização de todos os imóveis.',
+        'Funciona como conta poupança.',
+        'Elimina os riscos imobiliários.',
+      ],
+      correctAnswer: 0,
+      explanation: 'Os FIIs reúnem recursos de investidores para aplicar em empreendimentos ou títulos imobiliários.',
+    ),
+    BossQuestion(
+      question: 'O que avaliar antes de investir em um FII?',
+      answers: [
+        'Somente o valor da cota.',
+        'Apenas o rendimento do último mês.',
+        'A promessa de distribuição garantida.',
+        'Vacância, ativos, gestão, riscos e características do fundo.',
+      ],
+      correctAnswer: 3,
+      explanation: 'A análise deve considerar os ativos, a gestão, a vacância e os riscos do fundo.',
+    ),
+  ];
+
+  static const module04Questions = <BossQuestion>[
+    BossQuestion(
+      question: 'O que é risco de liquidez?',
+      answers: [
+        'Possibilidade de rendimento maior.',
+        'Dificuldade de transformar um investimento em dinheiro sem demora ou perdas relevantes.',
+        'Garantia de venda imediata.',
+        'Variação diária da inflação.',
+      ],
+      correctAnswer: 1,
+      explanation:
+          'É a dificuldade de vender ou resgatar um ativo quando necessário.',
+    ),
+    BossQuestion(
+      question: 'Qual é o principal objetivo da diversificação?',
+      answers: [
+        'Eliminar completamente os riscos.',
+        'Concentrar o dinheiro no ativo que mais subiu.',
+        'Distribuir investimentos para reduzir riscos específicos.',
+        'Garantir rentabilidade positiva.',
+      ],
+      correctAnswer: 2,
+      explanation: 'A diversificação pode reduzir riscos específicos, mas não elimina os riscos do mercado.',
+    ),
+    BossQuestion(
+      question: 'Por que diversificar entre setores pode ser útil?',
+      answers: [
+        'Setores diferentes podem reagir de maneiras distintas à economia.',
+        'Todas as empresas terão o mesmo desempenho.',
+        'Isso impede qualquer queda.',
+        'Setores diferentes não possuem riscos.',
+      ],
+      correctAnswer: 0,
+      explanation: 'A diversificação setorial reduz a dependência de um único segmento econômico.',
+    ),
+    BossQuestion(
+      question: 'O que deve orientar a distribuição dos investimentos?',
+      answers: [
+        'Somente a rentabilidade do último ano.',
+        'A indicação de desconhecidos.',
+        'A escolha aleatória dos ativos.',
+        'Objetivos, prazo, liquidez e tolerância ao risco.',
+      ],
+      correctAnswer: 3,
+      explanation: 'A alocação deve considerar os objetivos e as condições do investidor.',
+    ),
+  ];
+
+  static const module05Questions = <BossQuestion>[
+    BossQuestion(
+      question: 'Por que analisar indicadores financeiros em conjunto?',
+      answers: [
+        'Um único indicador revela toda a situação.',
+        'Indicadores diferentes mostram aspectos distintos do negócio.',
+        'Indicadores eliminam a necessidade de estudar a empresa.',
+        'Todos medem exatamente a mesma coisa.',
+      ],
+      correctAnswer: 1,
+      explanation: 'A análise conjunta oferece uma visão mais ampla da situação da empresa.',
+    ),
+    BossQuestion(
+      question: 'Qual é a diferença entre receita e lucro?',
+      answers: [
+        'Receita e lucro são sempre iguais.',
+        'Lucro é o total de vendas antes dos custos.',
+        'Receita vem das vendas; lucro considera também custos e despesas.',
+        'Receita é apenas o dinheiro dos acionistas.',
+      ],
+      correctAnswer: 2,
+      explanation: 'O lucro considera custos, despesas e outros resultados sobre a receita.',
+    ),
+    BossQuestion(
+      question:
+          'Por que não avaliar uma empresa apenas pelo lucro de um período?',
+      answers: [
+        'É necessário observar também dívidas, caixa, histórico e contexto.',
+        'O lucro nunca tem utilidade.',
+        'Empresas não precisam controlar despesas.',
+        'O preço da ação determina sozinho a saúde financeira.',
+      ],
+      correctAnswer: 0,
+      explanation: 'Um único resultado não revela toda a situação financeira e operacional da empresa.',
+    ),
+    BossQuestion(
+      question: 'Qual atitude é adequada ao acompanhar investimentos?',
+      answers: [
+        'Ignorar mudanças nos resultados.',
+        'Comprar sempre os ativos que mais subiram.',
+        'Decidir apenas por comentários nas redes sociais.',
+        'Consultar fontes confiáveis e revisar os investimentos periodicamente.',
+      ],
+      correctAnswer: 3,
+      explanation: 'Informações confiáveis e revisões periódicas ajudam a manter os investimentos alinhados aos objetivos.',
+    ),
+  ];
+
   @override
   State<BossQuizScreen> createState() => _BossQuizScreenState();
 }
