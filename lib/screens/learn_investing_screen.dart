@@ -477,86 +477,321 @@ class _JourneyMap extends StatelessWidget {
 
   const _JourneyMap({required this.summary, required this.onRefresh});
 
-  static const List<Offset> _platformPositions = [
-    Offset(0.75, 0.27),
-    Offset(0.47, 0.36),
-    Offset(0.30, 0.46),
-    Offset(0.63, 0.57),
-    Offset(0.40, 0.76),
-  ];
+  static const double _moduleSpacing = 154;
+  static const int _futureModules = 10;
+
+  Future<bool> _firstPhaseCompleted() async {
+    for (var module = 1; module <= 5; module++) {
+      final requiredLessons =
+          GamificationService.moduleLessonCounts[module] ?? 0;
+      final completed = summary.completedLessonsByModule[module] ?? 0;
+
+      if (requiredLessons == 0 || completed < requiredLessons) return false;
+      if (!await GamificationService.isBossApproved(module)) return false;
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final completedByModule = summary.completedLessonsByModule;
+    final modules = LearnInvestingScreen.modules;
+    final mapHeight = 5 * _moduleSpacing + 260 + _futureModules * 126.0;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = width * (1671 / 941);
-        final modules = LearnInvestingScreen.modules;
+    return FutureBuilder<bool>(
+      future: _firstPhaseCompleted(),
+      builder: (context, phaseSnapshot) {
+        final phaseCompleted = phaseSnapshot.data ?? false;
 
         return SizedBox(
-          width: width,
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/jornada_background_vertical.png',
-                  fit: BoxFit.fill,
-                  errorBuilder: (_, __, ___) =>
-                      Container(color: const Color(0xFF071923)),
-                ),
-              ),
-              ...List.generate(modules.length, (index) {
-                final module = modules[index];
-                final completed =
-                    completedByModule[int.tryParse(module.number) ??
-                        (index + 1)] ??
-                    0;
-                final isComplete = completed >= module.lessons;
-                final isStarted = completed > 0;
+          height: mapHeight,
+          width: double.infinity,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final centers = <Offset>[];
 
-                final position = index < _platformPositions.length
-                    ? _platformPositions[index]
-                    : Offset(
-                        index.isEven ? 0.30 : 0.70,
-                        0.82 + ((index - 5) * 0.13),
-                      );
+              // Fase 2: nós futuros, acima da recompensa.
+              for (var i = 0; i < _futureModules; i++) {
+                final x = i.isEven ? width * 0.70 : width * 0.30;
+                final y = 55.0 + (_futureModules - 1 - i) * 126.0;
+                centers.add(Offset(x, y));
+              }
 
-                const nodeWidth = 190.0;
+              final rewardY = 55.0 + _futureModules * 126.0 + 28;
+              final firstModuleY = rewardY + 190;
 
-                final cardOnLeft = position.dx > 0.5;
+              // Módulos 05 até 01: a jornada sobe em serpente.
+              for (var i = 0; i < modules.length; i++) {
+                final x = i.isEven ? width * 0.30 : width * 0.70;
+                final y = firstModuleY + (4 - i) * _moduleSpacing;
+                centers.add(Offset(x, y));
+              }
 
-                final left = position.dx * width - (cardOnLeft ? 146.0 : 28.0);
-
-                return Positioned(
-                  key: ValueKey('journey_${module.number}'),
-                  left: left,
-                  top: position.dy * height - 28,
-                  width: nodeWidth,
-                  height: 60,
-                  child: FutureBuilder<bool>(
-                    future: GamificationService.isModuleUnlocked(index + 1),
-                    builder: (context, unlockSnapshot) {
-                      return _JourneyNode(
-                        module: module,
-                        completed: completed,
-                        isComplete: isComplete,
-                        isStarted: isStarted,
-                        isUnlocked: unlockSnapshot.data ?? false,
-                        cardOnLeft: cardOnLeft,
-                        onRefresh: onRefresh,
-                      );
-                    },
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _NeonJourneyPainter(
+                        centers: centers,
+                        rewardY: rewardY,
+                        phaseCompleted: phaseCompleted,
+                      ),
+                    ),
                   ),
-                );
-              }),
-            ],
+
+                  for (var i = 0; i < _futureModules; i++)
+                    Positioned(
+                      left: centers[i].dx - 28,
+                      top: centers[i].dy - 28,
+                      child: _FutureJourneyNode(
+                        number: i + 6,
+                        unlocked: phaseCompleted,
+                      ),
+                    ),
+
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    top: rewardY - 48,
+                    height: 105,
+                    child: _AmbuxGoldReward(unlocked: phaseCompleted),
+                  ),
+
+                  for (var i = 0; i < modules.length; i++)
+                    Positioned(
+                      left: centers[_futureModules + i].dx - 76,
+                      top: centers[_futureModules + i].dy - 76,
+                      width: 152,
+                      height: 152,
+                      child: FutureBuilder<bool>(
+                        future: GamificationService.isModuleUnlocked(i + 1),
+                        builder: (context, unlockSnapshot) {
+                          final module = modules[i];
+                          final moduleNumber = int.parse(module.number);
+                          final completed =
+                              summary.completedLessonsByModule[moduleNumber] ??
+                              0;
+
+                          return FutureBuilder<bool>(
+                            future: GamificationService.isBossApproved(
+                              moduleNumber,
+                            ),
+                            builder: (context, bossSnapshot) {
+                              return _JourneyNode(
+                                module: module,
+                                completed: completed,
+                                isComplete:
+                                    completed >= module.lessons &&
+                                    (bossSnapshot.data ?? false),
+                                isStarted: completed > 0,
+                                isUnlocked: unlockSnapshot.data ?? false,
+                                cardOnLeft:
+                                    centers[_futureModules + i].dx > width / 2,
+                                onRefresh: onRefresh,
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         );
       },
+    );
+  }
+}
+
+class _NeonJourneyPainter extends CustomPainter {
+  final List<Offset> centers;
+  final double rewardY;
+  final bool phaseCompleted;
+
+  const _NeonJourneyPainter({
+    required this.centers,
+    required this.rewardY,
+    required this.phaseCompleted,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (centers.length < 15) return;
+
+    void connect(Path path, Offset a, Offset b) {
+      final middleY = (a.dy + b.dy) / 2;
+      path.cubicTo(a.dx, middleY, b.dx, middleY, b.dx, b.dy);
+    }
+
+    final rewardCenter = Offset(size.width / 2, rewardY + 4.5);
+
+    // Linha contínua: Módulos 01 a 05 e recompensa da primeira fase.
+    final solidPath = Path()..moveTo(centers[10].dx, centers[10].dy);
+
+    for (var i = 11; i <= 14; i++) {
+      connect(solidPath, centers[i - 1], centers[i]);
+    }
+    connect(solidPath, centers[14], rewardCenter);
+
+    final glow = Paint()
+      ..color = const Color(0xFF19E6B0).withOpacity(0.20)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 13
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+    canvas.drawPath(solidPath, glow);
+
+    final neon = Paint()
+      ..color = const Color(0xFF19E6B0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(solidPath, neon);
+
+    // Linha tracejada: recompensa, Módulo 06 e módulos futuros.
+    final dashed = Paint()
+      ..color = phaseCompleted
+          ? const Color(0xFF19E6B0)
+          : const Color(0xFF397D83)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+
+    final futurePath = Path()..moveTo(rewardCenter.dx, rewardCenter.dy);
+    connect(futurePath, rewardCenter, centers[0]);
+
+    for (var i = 1; i < 10; i++) {
+      connect(futurePath, centers[i - 1], centers[i]);
+    }
+
+    for (final metric in futurePath.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final length = (distance + 9).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, length), dashed);
+        distance += 16;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NeonJourneyPainter oldDelegate) =>
+      oldDelegate.centers != centers ||
+      oldDelegate.rewardY != rewardY ||
+      oldDelegate.phaseCompleted != phaseCompleted;
+}
+
+class _FutureJourneyNode extends StatelessWidget {
+  final int number;
+  final bool unlocked;
+
+  const _FutureJourneyNode({required this.number, required this.unlocked});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = unlocked ? const Color(0xFF19E6B0) : const Color(0xFF47717D);
+
+    return Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0xFF0A202B),
+        border: Border.all(color: color, width: 2),
+        boxShadow: [BoxShadow(color: color.withOpacity(0.35), blurRadius: 15)],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Text(
+            number.toString().padLeft(2, '0'),
+            style: TextStyle(
+              color: color.withOpacity(0.65),
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+          Icon(
+            unlocked ? Icons.lock_open_rounded : Icons.lock_rounded,
+            color: color,
+            size: 22,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AmbuxGoldReward extends StatelessWidget {
+  final bool unlocked;
+
+  const _AmbuxGoldReward({required this.unlocked});
+
+  @override
+  Widget build(BuildContext context) {
+    const gold = Color(0xFFFFC857);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF493313), Color(0xFF171D24), Color(0xFF493313)],
+        ),
+        border: Border.all(color: gold.withOpacity(0.85)),
+        boxShadow: [BoxShadow(color: gold.withOpacity(0.18), blurRadius: 18)],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.monetization_on_rounded, color: gold, size: 34),
+          const SizedBox(width: 10),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'RECOMPENSA AMBUX',
+                style: TextStyle(
+                  color: gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
+                ),
+              ),
+              Text(
+                unlocked
+                    ? 'Primeira fase concluída'
+                    : 'Conclua os 5 módulos e chefões',
+                style: const TextStyle(color: Colors.white70, fontSize: 10),
+              ),
+            ],
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 48,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFFE79A), Color(0xFFB87916)],
+              ),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFFFF0B5)),
+            ),
+            alignment: Alignment.center,
+            child: const Text(
+              'AMBUX',
+              style: TextStyle(
+                color: Color(0xFF51320A),
+                fontSize: 8,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -609,114 +844,97 @@ class _JourneyNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = !isUnlocked
+    final color = !isUnlocked
         ? const Color(0xFF526773)
         : isComplete
-        ? AuvixTheme.accent
+        ? const Color(0xFFFFC857)
         : isStarted
         ? const Color(0xFF55BFFF)
-        : const Color(0xFF8BA7B8);
+        : const Color(0xFF19E6B0);
 
-    final icon = Container(
-      width: 56,
-      height: 56,
-      padding: const EdgeInsets.all(7),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: const Color(0xDD092330),
-        border: Border.all(color: statusColor, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: statusColor.withOpacity(0.65),
-            blurRadius: 18,
-            spreadRadius: 2,
-          ),
-          const BoxShadow(
-            color: Colors.black87,
-            blurRadius: 9,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Opacity(
-            opacity: isUnlocked ? 1 : 0.28,
-            child: Image.asset(
-              module.asset,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) =>
-                  Icon(Icons.school_rounded, color: statusColor, size: 38),
-            ),
-          ),
-          if (!isUnlocked)
-            const Icon(Icons.lock_rounded, color: Color(0xFFB5CBD4), size: 25),
-        ],
-      ),
-    );
-
-    final card = Container(
-      width: 112,
-      constraints: const BoxConstraints(minHeight: 46, maxHeight: 48),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: const Color(0xF0091D2A),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: statusColor.withOpacity(0.9)),
-        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 8)],
-      ),
+    return InkWell(
+      borderRadius: BorderRadius.circular(70),
+      onTap: isUnlocked ? () => _openModule(context) : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            'MÓDULO ${module.number}',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: statusColor,
-              fontSize: 8,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.4,
+          Container(
+            width: 66,
+            height: 66,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF092330),
+              border: Border.all(color: color, width: 2.5),
+              boxShadow: [
+                BoxShadow(color: color.withOpacity(0.65), blurRadius: 20),
+                const BoxShadow(
+                  color: Colors.black87,
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(
+                  opacity: isUnlocked ? 1 : 0.25,
+                  child: Image.asset(
+                    module.asset,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) =>
+                        Icon(Icons.school_rounded, color: color, size: 38),
+                  ),
+                ),
+                if (!isUnlocked)
+                  const Icon(
+                    Icons.lock_rounded,
+                    color: Colors.white70,
+                    size: 23,
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            module.title,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 8,
-              height: 1.0,
-              fontWeight: FontWeight.w800,
+          const SizedBox(height: 5),
+          Container(
+            width: 142,
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xF0091D2A),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: color.withOpacity(0.85)),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$completed/${module.lessons} aulas',
-            style: const TextStyle(
-              color: Color(0xFFB5CBD4),
-              fontSize: 7,
-              fontWeight: FontWeight.w600,
+            child: Column(
+              children: [
+                Text(
+                  'MÓDULO ${module.number}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  module.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  '$completed/${module.lessons} aulas',
+                  style: const TextStyle(color: Color(0xFFB5CBD4), fontSize: 8),
+                ),
+              ],
             ),
           ),
         ],
-      ),
-    );
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: isUnlocked ? () => _openModule(context) : null,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: cardOnLeft
-              ? [card, const SizedBox(width: 6), icon]
-              : [icon, const SizedBox(width: 6), card],
-        ),
       ),
     );
   }
