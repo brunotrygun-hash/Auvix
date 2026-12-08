@@ -282,7 +282,7 @@ class _Module5LessonsScreenState extends State<Module5LessonsScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         const Text(
-          'Riscos e diversificação',
+          'Análise de investimentos',
           style: TextStyle(
             color: AuvixTheme.text,
             fontSize: 24,
@@ -291,7 +291,7 @@ class _Module5LessonsScreenState extends State<Module5LessonsScreen> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Aprenda a compreender os riscos e a distribuir seus investimentos.',
+          'Aprenda a avaliar empresas, interpretar indicadores financeiros e analisar fundos imobiliários.',
           style: TextStyle(color: AuvixTheme.muted, fontSize: 15),
         ),
         const SizedBox(height: 20),
