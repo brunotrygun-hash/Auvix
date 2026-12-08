@@ -251,7 +251,7 @@ class _Module5LessonsScreenState extends State<Module5LessonsScreen> {
         backgroundColor: AuvixTheme.background,
         foregroundColor: AuvixTheme.text,
         title: const Text(
-          'Módulo 4',
+          'Módulo 5',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
