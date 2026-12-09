@@ -917,51 +917,46 @@ class _AchievementsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF103847), Color(0xFF091D28)],
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AuvixTheme.accent.withOpacity(0.65)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AuvixTheme.accent.withOpacity(0.55)),
       ),
       child: Row(
         children: [
           Image.asset(
             'assets/gamification/achievement_medal.png',
-            width: 52,
-            height: 52,
+            width: 25,
+            height: 25,
             fit: BoxFit.contain,
           ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Suas conquistas',
-                  style: TextStyle(
-                    color: AuvixTheme.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${summary.badges.length} conquistas desbloqueadas. Continue avançando!',
-                  style: const TextStyle(
-                    color: AuvixTheme.muted,
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+          const SizedBox(width: 7),
+          const Text(
+            'Conquistas',
+            style: TextStyle(
+              color: AuvixTheme.text,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
             ),
           ),
+          const SizedBox(width: 6),
+          Text(
+            '${summary.badges.length}',
+            style: const TextStyle(
+              color: AuvixTheme.accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const Spacer(),
           const Icon(
             Icons.chevron_right_rounded,
             color: AuvixTheme.accent,
-            size: 28,
+            size: 19,
           ),
         ],
       ),
