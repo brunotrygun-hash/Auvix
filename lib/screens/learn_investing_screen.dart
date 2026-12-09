@@ -153,18 +153,15 @@ class _JourneyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        MediaQuery.of(context).padding.bottom + 48,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LevelPanel(summary: summary),
-        const SizedBox(height: 28),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: _LevelPanel(summary: summary),
+        ),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
+          padding: EdgeInsets.fromLTRB(20, 2, 20, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -172,101 +169,46 @@ class _JourneyContent extends StatelessWidget {
                 'Sua jornada de aprendizado',
                 style: TextStyle(
                   color: AuvixTheme.text,
-                  fontSize: 23,
+                  fontSize: 21,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              SizedBox(height: 7),
+              SizedBox(height: 5),
               Text(
                 'Siga o caminho, conclua os módulos e evolua no seu conhecimento.',
                 style: TextStyle(
                   color: AuvixTheme.muted,
-                  fontSize: 13,
-                  height: 1.5,
+                  fontSize: 12,
+                  height: 1.4,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        _JourneyProgress(summary: summary),
-        const SizedBox(height: 14),
-        _JourneyMap(summary: summary, onRefresh: onRefresh),
-        const SizedBox(height: 20),
-        _AchievementsPanel(summary: summary),
-        const SizedBox(height: 22),
-        const Text(
-          'Conteúdo educacional. Não constitui recomendação de compra ou venda de ativos.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AuvixTheme.muted, fontSize: 11, height: 1.5),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _JourneyMap(summary: summary, onRefresh: onRefresh),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: _AchievementsPanel(summary: summary),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            2,
+            20,
+            MediaQuery.of(context).padding.bottom + 5,
+          ),
+          child: const Text(
+            'Conteúdo educacional. Não constitui recomendação de compra ou venda de ativos.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AuvixTheme.muted, fontSize: 9, height: 1.3),
+          ),
         ),
       ],
-    );
-  }
-}
-
-class _JourneyProgress extends StatelessWidget {
-  final GamificationSummary summary;
-
-  const _JourneyProgress({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = summary.totalLessons == 0
-        ? 0.0
-        : (summary.completedLessons / summary.totalLessons)
-              .clamp(0.0, 1.0)
-              .toDouble();
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B202C),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF167C78)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'EVOLUÇÃO DA JORNADA',
-                style: TextStyle(
-                  color: AuvixTheme.accent,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
-                ),
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Text(
-            '${summary.completedLessons} de ${summary.totalLessons} aulas concluídas',
-            style: const TextStyle(color: AuvixTheme.muted, fontSize: 12),
-          ),
-          const SizedBox(height: 11),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 9,
-              backgroundColor: const Color(0xFF173744),
-              valueColor: const AlwaysStoppedAnimation(AuvixTheme.accent),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -278,50 +220,41 @@ class _LevelPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = summary.levelProgress.clamp(0.0, 1.0).toDouble();
+    final levelProgress = summary.levelProgress.clamp(0.0, 1.0).toDouble();
+    final journeyProgress = summary.totalLessons == 0
+        ? 0.0
+        : (summary.completedLessons / summary.totalLessons)
+              .clamp(0.0, 1.0)
+              .toDouble();
 
     return Container(
-      padding: const EdgeInsets.all(17),
+      padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF103847), Color(0xFF071923)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF167C78), width: 1.2),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: const Color(0xFF167C78)),
         boxShadow: [
-          BoxShadow(
-            color: AuvixTheme.accent.withOpacity(0.10),
-            blurRadius: 22,
-            spreadRadius: 1,
-          ),
+          BoxShadow(color: AuvixTheme.accent.withOpacity(0.08), blurRadius: 14),
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
               Container(
-                width: 82,
-                height: 94,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFF126D69), Color(0xFF092A39)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AuvixTheme.accent.withOpacity(0.8),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AuvixTheme.accent.withOpacity(0.22),
-                      blurRadius: 18,
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: AuvixTheme.accent),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -330,24 +263,23 @@ class _LevelPanel extends StatelessWidget {
                       'NÍVEL',
                       style: TextStyle(
                         color: AuvixTheme.accent,
-                        fontSize: 11,
+                        fontSize: 8,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5,
                       ),
                     ),
                     Text(
                       '${summary.level}',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 39,
-                        height: 1.1,
+                        fontSize: 23,
+                        height: 1.05,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,48 +288,42 @@ class _LevelPanel extends StatelessWidget {
                       '${summary.xp} XP',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 27,
+                        fontSize: 21,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 5),
                     Text(
-                      '${summary.xpInLevel} / ${summary.xpForNextLevel} XP',
+                      '${summary.xpInLevel} / ${summary.xpForNextLevel} XP para o próximo nível',
                       style: const TextStyle(
                         color: AuvixTheme.muted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 11,
-                        backgroundColor: const Color(0xFF173744),
-                        valueColor: const AlwaysStoppedAnimation(
-                          AuvixTheme.accent,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      '${(progress * 100).round()}% para o próximo nível',
-                      style: const TextStyle(
-                        color: AuvixTheme.accent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
+              Text(
+                '${(levelProgress * 100).round()}%',
+                style: const TextStyle(
+                  color: AuvixTheme.accent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 18),
-          Container(height: 1, color: const Color(0xFF20505A)),
-          const SizedBox(height: 14),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: levelProgress,
+              minHeight: 5,
+              backgroundColor: const Color(0xFF173744),
+              valueColor: const AlwaysStoppedAnimation(AuvixTheme.accent),
+            ),
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -407,7 +333,7 @@ class _LevelPanel extends StatelessWidget {
                   label: 'Aulas',
                 ),
               ),
-              Container(width: 1, height: 38, color: const Color(0xFF20505A)),
+              Container(width: 1, height: 29, color: const Color(0xFF20505A)),
               Expanded(
                 child: _MiniStat(
                   icon: Icons.layers_rounded,
@@ -416,7 +342,7 @@ class _LevelPanel extends StatelessWidget {
                   label: 'Módulos',
                 ),
               ),
-              Container(width: 1, height: 38, color: const Color(0xFF20505A)),
+              Container(width: 1, height: 29, color: const Color(0xFF20505A)),
               Expanded(
                 child: _MiniStat(
                   icon: Icons.emoji_events_rounded,
@@ -426,6 +352,39 @@ class _LevelPanel extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 9),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'EVOLUÇÃO DA JORNADA',
+                style: TextStyle(
+                  color: AuvixTheme.accent,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              Text(
+                '${(journeyProgress * 100).round()}%',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: journeyProgress,
+              minHeight: 5,
+              backgroundColor: const Color(0xFF173744),
+              valueColor: const AlwaysStoppedAnimation(AuvixTheme.accent),
+            ),
           ),
         ],
       ),
@@ -451,20 +410,30 @@ class _MiniStat extends StatelessWidget {
     final color = gold ? const Color(0xFFFFC857) : AuvixTheme.accent;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 22),
-        const SizedBox(height: 5),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 14),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                value,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(color: AuvixTheme.muted, fontSize: 11),
+          style: const TextStyle(color: AuvixTheme.muted, fontSize: 9),
         ),
       ],
     );
