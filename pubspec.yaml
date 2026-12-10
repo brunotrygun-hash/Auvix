@@ -28,6 +28,7 @@ flutter:
   assets:
     - assets/avatars/
     - assets/images/economy/
+    - assets/images/ambux_mascote_aprenda.png
     - assets/images/jornada_background_vertical.png
     - assets/gamification/
 

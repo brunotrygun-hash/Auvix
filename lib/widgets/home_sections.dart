@@ -217,7 +217,7 @@ class LearnInvestingBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: const Color(0xFF1B665E)),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
                 child: Column(
@@ -249,7 +249,12 @@ class LearnInvestingBanner extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 10),
-              Icon(Icons.school_rounded, color: AuvixTheme.accent, size: 48),
+              Image.asset(
+                'assets/images/ambux_mascote_aprenda.png',
+                width: 80,
+                height: 90,
+                fit: BoxFit.contain,
+              ),
             ],
           ),
         ),
