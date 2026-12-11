@@ -302,6 +302,53 @@ class BossQuizScreen extends StatefulWidget {
     ),
   ];
 
+  static const module06Questions = <BossQuestion>[
+    BossQuestion(
+      question: 'O que caracteriza um título prefixado?',
+      answers: [
+        'A taxa é definida no momento da aplicação.',
+        'A rentabilidade acompanha exclusivamente o IPCA.',
+        'O rendimento muda diariamente conforme a bolsa.',
+        'O investimento não possui data de vencimento.',
+      ],
+      correctAnswer: 0,
+      explanation: 'No título prefixado, a taxa é definida na contratação. A venda antecipada pode gerar oscilações no preço.',
+    ),
+    BossQuestion(
+      question: 'Qual é a característica do Tesouro IPCA+?',
+      answers: [
+        'Acompanha somente a taxa Selic.',
+        'Combina uma taxa prefixada com a variação do IPCA.',
+        'Oferece rendimento fixo sem relação com a inflação.',
+        'Representa uma participação em empresas.',
+      ],
+      correctAnswer: 1,
+      explanation: 'O Tesouro IPCA+ combina uma taxa prefixada com a variação do índice oficial de inflação.',
+    ),
+    BossQuestion(
+      question: 'O que deve ser analisado antes de investir em um CDB?',
+      answers: [
+        'Somente o nome do banco.',
+        'Apenas a maior taxa anunciada.',
+        'Emissor, rentabilidade, prazo, liquidez e eventual cobertura do FGC.',
+        'Somente o valor mínimo da aplicação.',
+      ],
+      correctAnswer: 2,
+      explanation: 'É importante avaliar o emissor, as condições do título e as regras de eventual cobertura do FGC.',
+    ),
+    BossQuestion(
+      question: 'O que significa liquidez em um investimento?',
+      answers: [
+        'A garantia de rendimento positivo.',
+        'A ausência de risco de crédito.',
+        'O aumento automático da rentabilidade.',
+        'A facilidade de transformar o investimento em dinheiro.',
+      ],
+      correctAnswer: 3,
+      explanation: 'Liquidez representa a facilidade de converter o investimento em dinheiro, respeitando as condições de resgate.',
+    ),
+  ];
+
   @override
   State<BossQuizScreen> createState() => _BossQuizScreenState();
 }

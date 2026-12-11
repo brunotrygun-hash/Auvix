@@ -50,6 +50,7 @@ class GamificationService {
     3: 6,
     4: 4,
     5: 5,
+    6: 6,
   };
 
   static String _completionKey(int module, int lesson) {

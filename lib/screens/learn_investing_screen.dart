@@ -7,6 +7,7 @@ import 'module2_lessons_screen.dart';
 import 'module3_lessons_screen.dart';
 import 'module4_lessons_screen.dart';
 import 'module5_lessons_screen.dart';
+import 'module6_lessons_screen.dart';
 
 class LearnInvestingScreen extends StatefulWidget {
   const LearnInvestingScreen({super.key});
@@ -46,6 +47,13 @@ class LearnInvestingScreen extends StatefulWidget {
       description: 'Conheça indicadores e acompanhe resultados.',
       lessons: 5,
       asset: 'assets/gamification/achievement_trophy.png',
+    ),
+    _JourneyModule(
+      number: '06',
+      title: 'Renda fixa: investindo com estratégia',
+      description: 'Aprenda a comparar taxas, prazos, riscos e liquidez.',
+      lessons: 6,
+      asset: 'assets/gamification/achievement_growth.png',
     ),
   ];
 
@@ -447,10 +455,10 @@ class _JourneyMap extends StatelessWidget {
   const _JourneyMap({required this.summary, required this.onRefresh});
 
   static const double _moduleSpacing = 154;
-  static const int _futureModules = 10;
+  static const int _futureModules = 9;
 
   Future<bool> _firstPhaseCompleted() async {
-    for (var module = 1; module <= 5; module++) {
+    for (var module = 1; module <= 6; module++) {
       final requiredLessons =
           GamificationService.moduleLessonCounts[module] ?? 0;
       final completed = summary.completedLessonsByModule[module] ?? 0;
@@ -464,7 +472,8 @@ class _JourneyMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final modules = LearnInvestingScreen.modules;
-    final mapHeight = 5 * _moduleSpacing + 260 + _futureModules * 126.0;
+    final mapHeight =
+        modules.length * _moduleSpacing + 260 + _futureModules * 126.0;
 
     return FutureBuilder<bool>(
       future: _firstPhaseCompleted(),
@@ -492,7 +501,8 @@ class _JourneyMap extends StatelessWidget {
               // Módulos 05 até 01: a jornada sobe em serpente.
               for (var i = 0; i < modules.length; i++) {
                 final x = i.isEven ? width * 0.30 : width * 0.70;
-                final y = firstModuleY + (4 - i) * _moduleSpacing;
+                final y =
+                    firstModuleY + (modules.length - 1 - i) * _moduleSpacing;
                 centers.add(Offset(x, y));
               }
 
@@ -514,7 +524,7 @@ class _JourneyMap extends StatelessWidget {
                       left: centers[i].dx - 28,
                       top: centers[i].dy - 28,
                       child: _FutureJourneyNode(
-                        number: i + 6,
+                        number: i + 7,
                         unlocked: phaseCompleted,
                       ),
                     ),
@@ -534,7 +544,9 @@ class _JourneyMap extends StatelessWidget {
                       width: 152,
                       height: 152,
                       child: FutureBuilder<bool>(
-                        future: GamificationService.isModuleUnlocked(i + 1),
+                        future: GamificationService.isModuleUnlocked(
+                          int.parse(modules[i].number),
+                        ),
                         builder: (context, unlockSnapshot) {
                           final module = modules[i];
                           final moduleNumber = int.parse(module.number);
@@ -587,7 +599,9 @@ class _NeonJourneyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (centers.length < 15) return;
+    if (centers.length <
+        _JourneyMap._futureModules + LearnInvestingScreen.modules.length)
+      return;
 
     void connect(Path path, Offset a, Offset b) {
       final middleY = (a.dy + b.dy) / 2;
@@ -597,12 +611,16 @@ class _NeonJourneyPainter extends CustomPainter {
     final rewardCenter = Offset(size.width / 2, rewardY + 4.5);
 
     // Linha contínua: Módulos 01 a 05 e recompensa da primeira fase.
-    final solidPath = Path()..moveTo(centers[10].dx, centers[10].dy);
+    final firstModuleIndex = _JourneyMap._futureModules;
+    final lastModuleIndex =
+        firstModuleIndex + LearnInvestingScreen.modules.length - 1;
+    final solidPath = Path()
+      ..moveTo(centers[firstModuleIndex].dx, centers[firstModuleIndex].dy);
 
-    for (var i = 11; i <= 14; i++) {
+    for (var i = firstModuleIndex + 1; i <= lastModuleIndex; i++) {
       connect(solidPath, centers[i - 1], centers[i]);
     }
-    connect(solidPath, centers[14], rewardCenter);
+    connect(solidPath, centers[lastModuleIndex], rewardCenter);
 
     final glow = Paint()
       ..color = const Color(0xFF19E6B0).withOpacity(0.20)
@@ -631,7 +649,7 @@ class _NeonJourneyPainter extends CustomPainter {
     final futurePath = Path()..moveTo(rewardCenter.dx, rewardCenter.dy);
     connect(futurePath, rewardCenter, centers[0]);
 
-    for (var i = 1; i < 10; i++) {
+    for (var i = 1; i < _JourneyMap._futureModules; i++) {
       connect(futurePath, centers[i - 1], centers[i]);
     }
 
@@ -799,6 +817,9 @@ class _JourneyNode extends StatelessWidget {
         break;
       case '05':
         page = const Module5LessonsScreen();
+        break;
+      case '06':
+        page = const Module6LessonsScreen();
         break;
       default:
         page = LessonsScreen(
