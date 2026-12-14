@@ -51,6 +51,10 @@ class GamificationService {
     4: 4,
     5: 5,
     6: 6,
+    7: 6,
+    8: 6,
+    9: 6,
+    10: 6,
   };
 
   static String _completionKey(int module, int lesson) {
@@ -79,6 +83,18 @@ class GamificationService {
     final lessonCount = moduleLessonCounts[module];
 
     if (lessonCount == null) return false;
+
+    if (module >= 7 && module <= 10) {
+      final previousModule = module - 1;
+      final previousLessonCount = moduleLessonCounts[previousModule];
+      if (previousLessonCount == null) return false;
+      for (var lesson = 1; lesson <= previousLessonCount; lesson++) {
+        if (!(prefs.getBool(_completionKey(previousModule, lesson)) ?? false)) {
+          return false;
+        }
+      }
+      return prefs.getBool(_bossApprovalKey(previousModule)) ?? false;
+    }
 
     // Mantém acessíveis os módulos que o usuário já começou.
     for (var lesson = 1; lesson <= lessonCount; lesson++) {

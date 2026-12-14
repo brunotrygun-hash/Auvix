@@ -8,6 +8,7 @@ import 'module3_lessons_screen.dart';
 import 'module4_lessons_screen.dart';
 import 'module5_lessons_screen.dart';
 import 'module6_lessons_screen.dart';
+import 'module_lessons_screen.dart';
 
 class LearnInvestingScreen extends StatefulWidget {
   const LearnInvestingScreen({super.key});
@@ -54,6 +55,34 @@ class LearnInvestingScreen extends StatefulWidget {
       description: 'Aprenda a comparar taxas, prazos, riscos e liquidez.',
       lessons: 6,
       asset: 'assets/gamification/achievement_growth.png',
+    ),
+    _JourneyModule(
+      number: '07',
+      title: 'Diversificação de investimentos',
+      description: 'Aprenda a distribuir seus recursos e controlar riscos.',
+      lessons: 6,
+      asset: 'assets/gamification/achievement_shield.png',
+    ),
+    _JourneyModule(
+      number: '08',
+      title: 'Introdução à renda variável',
+      description: 'Conheça ações, B3, dividendos e riscos.',
+      lessons: 6,
+      asset: 'assets/gamification/achievement_growth.png',
+    ),
+    _JourneyModule(
+      number: '09',
+      title: 'Fundos imobiliários (FIIs)',
+      description: 'Aprenda a analisar fundos imobiliários e seus riscos.',
+      lessons: 6,
+      asset: 'assets/gamification/achievement_book.png',
+    ),
+    _JourneyModule(
+      number: '10',
+      title: 'Construção de patrimônio',
+      description: 'Desenvolva estratégias de longo prazo para seu patrimônio.',
+      lessons: 6,
+      asset: 'assets/gamification/achievement_trophy.png',
     ),
   ];
 
@@ -868,6 +897,15 @@ class _JourneyNode extends StatelessWidget {
         break;
       case '06':
         page = const Module6LessonsScreen();
+        break;
+      case '07':
+      case '08':
+      case '09':
+      case '10':
+        page = ModuleLessonsScreen(
+          moduleNumber: int.parse(module.number),
+          moduleTitle: module.title,
+        );
         break;
       default:
         page = LessonsScreen(
