@@ -316,7 +316,7 @@ class _Module6LessonsScreenState extends State<Module6LessonsScreen> {
                     : AuvixTheme.surface2,
                 child: Icon(
                   completed ? Icons.check : Icons.menu_book,
-                  color: completed ? AuvixTheme.background : AuvixTheme.accent,
+                  color: completed ? AuvixTheme.text : AuvixTheme.accent,
                 ),
               ),
               title: Text(
@@ -520,11 +520,7 @@ class _Module6LessonsScreenState extends State<Module6LessonsScreen> {
                 String.fromCharCode(65 + answerIndex) +
                     ". " +
                     answers[answerIndex],
-                style: TextStyle(
-                  color: showResult && answerIndex == correct
-                      ? AuvixTheme.background
-                      : AuvixTheme.text,
-                ),
+                style: TextStyle(color: AuvixTheme.text),
               ),
             ),
           );
