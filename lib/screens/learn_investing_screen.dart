@@ -454,11 +454,14 @@ class _JourneyMap extends StatelessWidget {
 
   const _JourneyMap({required this.summary, required this.onRefresh});
 
-  static const double _moduleSpacing = 154;
-  static const int _futureModules = 9;
+  static const double _moduleSpacing = 126;
+  static const double _rewardSpacing = 145;
+  static const int _totalModules = 15;
 
-  Future<bool> _firstPhaseCompleted() async {
-    for (var module = 1; module <= 6; module++) {
+  Future<bool> _phaseCompleted(int phase) async {
+    final firstModule = ((phase - 1) * 5) + 1;
+
+    for (var module = firstModule; module < firstModule + 5; module++) {
       final requiredLessons =
           GamificationService.moduleLessonCounts[module] ?? 0;
       final completed = summary.completedLessonsByModule[module] ?? 0;
@@ -472,13 +475,21 @@ class _JourneyMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final modules = LearnInvestingScreen.modules;
-    final mapHeight =
-        modules.length * _moduleSpacing + 260 + _futureModules * 126.0;
+    final moduleByNumber = {
+      for (final module in modules) int.parse(module.number): module,
+    };
 
-    return FutureBuilder<bool>(
-      future: _firstPhaseCompleted(),
+    final mapHeight =
+        (_totalModules * _moduleSpacing) + (3 * _rewardSpacing) + 130;
+
+    return FutureBuilder<List<bool>>(
+      future: Future.wait([
+        _phaseCompleted(1),
+        _phaseCompleted(2),
+        _phaseCompleted(3),
+      ]),
       builder: (context, phaseSnapshot) {
-        final phaseCompleted = phaseSnapshot.data ?? false;
+        final completedPhases = phaseSnapshot.data ?? [false, false, false];
 
         return SizedBox(
           height: mapHeight,
@@ -486,96 +497,134 @@ class _JourneyMap extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final centers = <Offset>[];
+              final moduleCenters = <int, Offset>{};
+              final rewardCenters = <int, Offset>{};
 
-              // Fase 2: nós futuros, acima da recompensa.
-              for (var i = 0; i < _futureModules; i++) {
-                final x = i.isEven ? width * 0.70 : width * 0.30;
-                final y = 55.0 + (_futureModules - 1 - i) * 126.0;
-                centers.add(Offset(x, y));
+              var y = 65.0;
+
+              // Desenha de cima para baixo: Fase 3, Fase 2 e Fase 1.
+              for (var phase = 3; phase >= 1; phase--) {
+                rewardCenters[phase] = Offset(width / 2, y + 5);
+                y += _rewardSpacing;
+
+                final firstModule = ((phase - 1) * 5) + 1;
+
+                for (
+                  var module = firstModule + 4;
+                  module >= firstModule;
+                  module--
+                ) {
+                  final x = module.isOdd ? width * 0.30 : width * 0.70;
+                  moduleCenters[module] = Offset(x, y);
+                  y += _moduleSpacing;
+                }
               }
 
-              final rewardY = 55.0 + _futureModules * 126.0 + 28;
-              final firstModuleY = rewardY + 190;
-
-              // Módulos 05 até 01: a jornada sobe em serpente.
-              for (var i = 0; i < modules.length; i++) {
-                final x = i.isEven ? width * 0.30 : width * 0.70;
-                final y =
-                    firstModuleY + (modules.length - 1 - i) * _moduleSpacing;
-                centers.add(Offset(x, y));
+              final route = <Offset>[];
+              for (var module = 1; module <= _totalModules; module++) {
+                route.add(moduleCenters[module]!);
+                if (module % 5 == 0) {
+                  route.add(rewardCenters[module ~/ 5]!);
+                }
               }
 
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: _NeonJourneyPainter(
-                        centers: centers,
-                        rewardY: rewardY,
-                        phaseCompleted: phaseCompleted,
-                      ),
-                    ),
-                  ),
-
-                  for (var i = 0; i < _futureModules; i++)
-                    Positioned(
-                      left: centers[i].dx - 28,
-                      top: centers[i].dy - 28,
-                      child: _FutureJourneyNode(
-                        number: i + 7,
-                        unlocked: phaseCompleted,
-                      ),
-                    ),
-
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    top: rewardY - 48,
-                    height: 105,
-                    child: _AmbuxGoldReward(unlocked: phaseCompleted),
-                  ),
-
-                  for (var i = 0; i < modules.length; i++)
-                    Positioned(
-                      left: centers[_futureModules + i].dx - 76,
-                      top: centers[_futureModules + i].dy - 76,
-                      width: 152,
-                      height: 152,
-                      child: FutureBuilder<bool>(
-                        future: GamificationService.isModuleUnlocked(
-                          int.parse(modules[i].number),
-                        ),
-                        builder: (context, unlockSnapshot) {
-                          final module = modules[i];
-                          final moduleNumber = int.parse(module.number);
-                          final completed =
-                              summary.completedLessonsByModule[moduleNumber] ??
+                    child: FutureBuilder<List<bool>>(
+                      future: Future.wait(
+                        List.generate(_totalModules, (index) async {
+                          final module = index + 1;
+                          final requiredLessons =
+                              GamificationService.moduleLessonCounts[module] ??
                               0;
+                          final completed =
+                              summary.completedLessonsByModule[module] ?? 0;
+                          return requiredLessons > 0 &&
+                              completed >= requiredLessons &&
+                              await GamificationService.isBossApproved(module);
+                        }),
+                      ),
+                      builder: (context, progressSnapshot) {
+                        return CustomPaint(
+                          painter: _NeonJourneyPainter(
+                            route: route,
+                            completedPhases: completedPhases,
+                            completedModules: progressSnapshot.data ?? const [],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
 
-                          return FutureBuilder<bool>(
-                            future: GamificationService.isBossApproved(
-                              moduleNumber,
-                            ),
-                            builder: (context, bossSnapshot) {
-                              return _JourneyNode(
-                                module: module,
-                                completed: completed,
-                                isComplete:
-                                    completed >= module.lessons &&
-                                    (bossSnapshot.data ?? false),
-                                isStarted: completed > 0,
-                                isUnlocked: unlockSnapshot.data ?? false,
-                                cardOnLeft:
-                                    centers[_futureModules + i].dx > width / 2,
-                                onRefresh: onRefresh,
-                              );
-                            },
-                          );
-                        },
+                  for (var module = 7; module <= _totalModules; module++)
+                    Positioned(
+                      left: moduleCenters[module]!.dx - 28,
+                      top: moduleCenters[module]!.dy - 28,
+                      child: _FutureJourneyNode(
+                        number: module,
+                        unlocked: false,
                       ),
                     ),
+
+                  for (var phase = 1; phase <= 3; phase++)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      top: rewardCenters[phase]!.dy - 48,
+                      height: 105,
+                      child: _AmbuxGoldReward(
+                        unlocked: completedPhases[phase - 1],
+                        phase: phase,
+                      ),
+                    ),
+
+                  for (
+                    var moduleNumber = 1;
+                    moduleNumber <= modules.length;
+                    moduleNumber++
+                  )
+                    if (moduleByNumber.containsKey(moduleNumber))
+                      Positioned(
+                        left: moduleCenters[moduleNumber]!.dx - 76,
+                        top: moduleCenters[moduleNumber]!.dy - 76,
+                        width: 152,
+                        height: 152,
+                        child: FutureBuilder<bool>(
+                          future: GamificationService.isModuleUnlocked(
+                            moduleNumber,
+                          ),
+                          builder: (context, unlockSnapshot) {
+                            final module = moduleByNumber[moduleNumber]!;
+                            final completed =
+                                summary
+                                    .completedLessonsByModule[moduleNumber] ??
+                                0;
+
+                            return FutureBuilder<bool>(
+                              future: GamificationService.isBossApproved(
+                                moduleNumber,
+                              ),
+                              builder: (context, bossSnapshot) {
+                                return _JourneyNode(
+                                  module: module,
+                                  completed: completed,
+                                  isComplete:
+                                      completed >= module.lessons &&
+                                      (bossSnapshot.data ?? false),
+                                  isStarted: completed > 0,
+                                  isUnlocked: unlockSnapshot.data ?? false,
+                                  cardOnLeft:
+                                      moduleCenters[moduleNumber]!.dx >
+                                      width / 2,
+                                  onRefresh: onRefresh,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
                 ],
               );
             },
@@ -587,87 +636,83 @@ class _JourneyMap extends StatelessWidget {
 }
 
 class _NeonJourneyPainter extends CustomPainter {
-  final List<Offset> centers;
-  final double rewardY;
-  final bool phaseCompleted;
+  final List<Offset> route;
+  final List<bool> completedPhases;
+  final List<bool> completedModules;
 
   const _NeonJourneyPainter({
-    required this.centers,
-    required this.rewardY,
-    required this.phaseCompleted,
+    required this.route,
+    required this.completedPhases,
+    required this.completedModules,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (centers.length <
-        _JourneyMap._futureModules + LearnInvestingScreen.modules.length)
-      return;
+    if (route.length != 18) return;
+
+    final glow = Paint()
+      ..color = const Color(0xFF19E6B0).withOpacity(0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 12
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+    final neon = Paint()
+      ..color = const Color(0xFF19E6B0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.8
+      ..strokeCap = StrokeCap.round;
+
+    final locked = Paint()
+      ..color = const Color(0xFF397D83)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
 
     void connect(Path path, Offset a, Offset b) {
       final middleY = (a.dy + b.dy) / 2;
       path.cubicTo(a.dx, middleY, b.dx, middleY, b.dx, b.dy);
     }
 
-    final rewardCenter = Offset(size.width / 2, rewardY + 4.5);
+    // Cada trecho acompanha a conclusão individual de seu módulo.
+    var routeIndex = 0;
 
-    // Linha contínua: Módulos 01 a 05 e recompensa da primeira fase.
-    final firstModuleIndex = _JourneyMap._futureModules;
-    final lastModuleIndex =
-        firstModuleIndex + LearnInvestingScreen.modules.length - 1;
-    final solidPath = Path()
-      ..moveTo(centers[firstModuleIndex].dx, centers[firstModuleIndex].dy);
+    for (var phase = 0; phase < 3; phase++) {
+      for (var step = 0; step < 5; step++) {
+        final nextIndex = routeIndex + 1;
+        final moduleIndex = (phase * 5) + step;
+        final path = Path()..moveTo(route[routeIndex].dx, route[routeIndex].dy);
+        connect(path, route[routeIndex], route[nextIndex]);
 
-    for (var i = firstModuleIndex + 1; i <= lastModuleIndex; i++) {
-      connect(solidPath, centers[i - 1], centers[i]);
-    }
-    connect(solidPath, centers[lastModuleIndex], rewardCenter);
+        final isComplete =
+            completedModules.length > moduleIndex &&
+            completedModules[moduleIndex];
 
-    final glow = Paint()
-      ..color = const Color(0xFF19E6B0).withOpacity(0.20)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
-    canvas.drawPath(solidPath, glow);
+        if (isComplete) canvas.drawPath(path, glow);
+        canvas.drawPath(path, isComplete ? neon : locked);
+        routeIndex = nextIndex;
+      }
 
-    final neon = Paint()
-      ..color = const Color(0xFF19E6B0)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(solidPath, neon);
+      // Ligação entre fases: verde somente após concluir a fase.
+      if (phase < 2) {
+        final nextPath = Path()
+          ..moveTo(route[routeIndex].dx, route[routeIndex].dy);
+        connect(nextPath, route[routeIndex], route[routeIndex + 1]);
 
-    // Linha tracejada: recompensa, Módulo 06 e módulos futuros.
-    final dashed = Paint()
-      ..color = phaseCompleted
-          ? const Color(0xFF19E6B0)
-          : const Color(0xFF397D83)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round;
-
-    final futurePath = Path()..moveTo(rewardCenter.dx, rewardCenter.dy);
-    connect(futurePath, rewardCenter, centers[0]);
-
-    for (var i = 1; i < _JourneyMap._futureModules; i++) {
-      connect(futurePath, centers[i - 1], centers[i]);
-    }
-
-    for (final metric in futurePath.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final length = (distance + 9).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(distance, length), dashed);
-        distance += 16;
+        final phaseComplete =
+            completedPhases.length > phase && completedPhases[phase];
+        canvas.drawPath(nextPath, phaseComplete ? neon : locked);
+        if (phaseComplete) canvas.drawPath(nextPath, glow);
+        routeIndex++;
       }
     }
   }
 
   @override
   bool shouldRepaint(covariant _NeonJourneyPainter oldDelegate) =>
-      oldDelegate.centers != centers ||
-      oldDelegate.rewardY != rewardY ||
-      oldDelegate.phaseCompleted != phaseCompleted;
+      oldDelegate.route != route ||
+      oldDelegate.completedPhases != completedPhases ||
+      oldDelegate.completedModules != completedModules;
 }
 
 class _FutureJourneyNode extends StatelessWidget {
@@ -713,8 +758,9 @@ class _FutureJourneyNode extends StatelessWidget {
 
 class _AmbuxGoldReward extends StatelessWidget {
   final bool unlocked;
+  final int phase;
 
-  const _AmbuxGoldReward({required this.unlocked});
+  const _AmbuxGoldReward({required this.unlocked, required this.phase});
 
   @override
   Widget build(BuildContext context) {
@@ -735,26 +781,28 @@ class _AmbuxGoldReward extends StatelessWidget {
         children: [
           const Icon(Icons.monetization_on_rounded, color: gold, size: 34),
           const SizedBox(width: 10),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'RECOMPENSA AMBUX',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'RECOMPENSA AMBUX',
+                  style: TextStyle(
+                    color: gold,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
                 ),
-              ),
-              Text(
-                unlocked
-                    ? 'Primeira fase concluída'
-                    : 'Conclua os 5 módulos e chefões',
-                style: const TextStyle(color: Colors.white70, fontSize: 10),
-              ),
-            ],
+                Text(
+                  unlocked
+                      ? 'Fase $phase concluída'
+                      : 'Conclua os 5 módulos e chefões',
+                  style: const TextStyle(color: Colors.white70, fontSize: 10),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 10),
           Container(
