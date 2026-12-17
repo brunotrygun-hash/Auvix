@@ -447,16 +447,18 @@ class _BossQuizScreenState extends State<BossQuizScreen> {
           style: TextStyle(fontWeight: FontWeight.w900),
         ),
       ),
-      body: widget.questions.isEmpty
-          ? const Center(
-              child: Text(
-                'Este desafio está sendo preparado.',
-                style: TextStyle(color: AuvixTheme.text),
-              ),
-            )
-          : finished
-          ? _buildResult(score)
-          : _buildQuestion(),
+      body: SafeArea(
+        child: widget.questions.isEmpty
+            ? const Center(
+                child: Text(
+                  'Este desafio está sendo preparado.',
+                  style: TextStyle(color: AuvixTheme.text),
+                ),
+              )
+            : finished
+            ? _buildResult(score)
+            : _buildQuestion(),
+      ),
     );
   }
 
