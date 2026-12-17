@@ -139,7 +139,7 @@ class _ModuleLessonsScreenState extends State<ModuleLessonsScreen> {
                 },
               ),
       ),
-      body: lessons.isEmpty
+      body: SafeArea(top: false, child: lessons.isEmpty
           ? const Center(
               child: Text(
                 'Conteúdo deste módulo ainda não disponível.',
@@ -148,7 +148,7 @@ class _ModuleLessonsScreenState extends State<ModuleLessonsScreen> {
             )
           : activeLesson == null
           ? _buildLessonList()
-          : _buildLessonDetail(activeLesson!),
+          : _buildLessonDetail(activeLesson!)),
     );
   }
 

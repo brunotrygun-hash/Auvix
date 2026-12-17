@@ -295,7 +295,7 @@ class _InteractiveLessonScreenState
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: SafeArea(top: false, child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
@@ -533,7 +533,7 @@ class _InteractiveLessonScreenState
           ),
           const SizedBox(height: 20),
         ],
-      ),
+      )),
     );
   }
 

@@ -155,7 +155,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: SafeArea(top: false, child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
@@ -404,7 +404,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

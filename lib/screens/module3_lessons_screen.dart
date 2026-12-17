@@ -263,9 +263,9 @@ class _Module3LessonsScreenState extends State<Module3LessonsScreen> {
                 }),
               ),
       ),
-      body: activeLesson == null
+      body: SafeArea(top: false, child: activeLesson == null
           ? _buildLessonList()
-          : _buildLessonDetail(activeLesson!),
+          : _buildLessonDetail(activeLesson!)),
     );
   }
 

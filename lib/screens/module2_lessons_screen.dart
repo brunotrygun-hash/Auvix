@@ -242,7 +242,7 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: SafeArea(top: false, child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
@@ -486,7 +486,7 @@ class _Module2LessonsScreenState extends State<Module2LessonsScreen> {
           ),
           const SizedBox(height: 20),
         ],
-      ),
+      )),
     );
   }
 }
@@ -577,7 +577,7 @@ class _Module2LessonDetailScreenState
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: SafeArea(top: false, child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
@@ -830,7 +830,7 @@ class _Module2LessonDetailScreenState
           ),
           const SizedBox(height: 24),
         ],
-      ),
+      )),
     );
   }
 }
