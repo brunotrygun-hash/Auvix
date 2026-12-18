@@ -335,7 +335,7 @@ class _ModuleLessonsScreenState extends State<ModuleLessonsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  section['heading']!,
+                  (section['heading'] ?? section['title'] ?? ''),
                   style: const TextStyle(
                     color: AuvixTheme.accent,
                     fontSize: 18,
